@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Ganit Mitra — Main Application Controller & Chapter Concept Studio
-   Zero Devanagari letters anywhere — English UI + Hindi Voice (hi-IN) Hinglish
+   Maths Buddy — Main Application Controller & Chapter Concept Studio
+   100% English UI & default speech + optional on-demand Urdu voice translation
    ========================================================================== */
 (function () {
-  const STORAGE_KEY = 'ganit_mitra_progress_v2';
+  const STORAGE_KEY = 'maths_buddy_progress_v1';
 
   const state = {
     activeView: 'home', // 'home' | 'basics' | 'multdiv' | 'tables' | 'chapters' | 'calculator'
@@ -56,14 +56,14 @@
       clearTimeout(state.autoPlayTimer);
       state.autoPlayTimer = null;
     }
-    window.GanitVoice?.stop();
+    window.MathsVoice?.stop();
   }
 
   function showToast(msg) {
-    const existing = document.getElementById('ganit-toast');
+    const existing = document.getElementById('maths-buddy-toast');
     if (existing) existing.remove();
     const div = document.createElement('div');
-    div.id = 'ganit-toast';
+    div.id = 'maths-buddy-toast';
     div.className = 'toast-msg';
     div.setAttribute('role', 'status');
     div.textContent = msg;
@@ -80,16 +80,16 @@
     }
     const t = dlg.querySelector('#celebration-title');
     const b = dlg.querySelector('#celebration-msg');
-    if (t) t.textContent = titleText || 'Shabash! Great Job!';
+    if (t) t.textContent = titleText || 'Awesome! Great Job!';
     if (b) b.textContent = bodyText || 'You solved it! Keep collecting stars!';
-    window.GanitVoice?.setMood('Laughing');
+    window.MathsVoice?.setMood('Laughing');
     if (typeof dlg.showModal === 'function') {
       dlg.showModal();
     }
   }
 
   function celebrate(msg) {
-    openCelebration('Shabash! Great Job!', msg);
+    openCelebration('Awesome! Great Job!', msg);
   }
 
   function addStar(count = 1) {
@@ -127,12 +127,12 @@
     }
 
     const titles = {
-      home: 'Home | Ganit Mitra Class 10 Maths Fun',
-      basics: 'Basic Maths | Ganit Mitra',
-      multdiv: 'How Multiply & Divide Work | Ganit Mitra',
-      tables: '2 to 12 Tables | Ganit Mitra',
-      chapters: 'Class 10 Chapters Concept Studio | Ganit Mitra',
-      calculator: 'Smart Calculator | Ganit Mitra'
+      home: 'Home | Maths Buddy Class 10 Maths Fun',
+      basics: 'Basic Maths | Maths Buddy',
+      multdiv: 'How Multiply & Divide Work | Maths Buddy',
+      tables: '2 to 12 Tables | Maths Buddy',
+      chapters: 'Class 10 Chapters Concept Studio | Maths Buddy',
+      calculator: 'Smart Calculator | Maths Buddy'
     };
     document.title = titles[viewName] || titles.home;
   }
@@ -167,14 +167,29 @@
       tipBox.className = 'tip-box';
       tipBox.innerHTML = `<strong>Easy Kid Tip:</strong> ${item.easyTip}`;
 
+      const btnRow = document.createElement('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.gap = '8px';
+      btnRow.style.flexWrap = 'wrap';
+      btnRow.style.marginTop = '12px';
+
       const speakBtn = document.createElement('button');
       speakBtn.type = 'button';
       speakBtn.className = 'btn btn-accent btn-sm';
-      speakBtn.style.marginTop = '12px';
-      speakBtn.textContent = 'Listen in Hindi Voice';
+      speakBtn.textContent = 'Listen Aloud';
       speakBtn.addEventListener('click', () => {
-        window.GanitVoice?.speak(item.hi, item.en, { mood: 'Singing' });
+        window.MathsVoice?.speak(item.en, item.ur, { mood: 'Singing' });
       });
+
+      const urduBtn = document.createElement('button');
+      urduBtn.type = 'button';
+      urduBtn.className = 'btn btn-soft btn-sm';
+      urduBtn.textContent = 'Urdu Voice';
+      urduBtn.addEventListener('click', () => {
+        window.MathsVoice?.speakUrduNow(item.en, item.ur, { mood: 'Singing' });
+      });
+
+      btnRow.append(speakBtn, urduBtn);
 
       const quizWrap = document.createElement('div');
       quizWrap.className = 'quiz-card';
@@ -192,6 +207,10 @@
       fb.style.marginTop = '8px';
       fb.style.fontWeight = '700';
 
+      const expectedAnswer = typeof item.quiz.answer === 'number'
+        ? item.quiz.options[item.quiz.answer]
+        : item.quiz.answer;
+
       item.quiz.options.forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -200,28 +219,34 @@
         b.addEventListener('click', () => {
           optsRow.querySelectorAll('.quiz-opt').forEach((btn) => {
             btn.disabled = true;
-            if (btn.textContent === item.quiz.answer) btn.classList.add('is-correct');
+            if (btn.textContent === expectedAnswer) btn.classList.add('is-correct');
           });
-          if (opt === item.quiz.answer) {
+          if (opt === expectedAnswer) {
             b.classList.add('is-correct');
-            fb.textContent = `Shabash! ${item.quiz.explain}`;
+            fb.textContent = `Awesome! ${item.quiz.explain}`;
             fb.style.color = '#15803D';
             if (!state.completedBasics.includes(item.id)) {
               state.completedBasics.push(item.id);
               addStar(1);
             }
-            window.GanitVoice?.speak(
-              `Wah! Bilkul sahi jawab! ${item.quiz.explain}`,
+            window.MathsVoice?.speak(
               `Awesome! Correct answer! ${item.quiz.explain}`,
+              {
+                ur: `بہت خوب! بالکل درست جواب!`,
+                roman: `Bahut khoob! Bilkul durust jawab!`
+              },
               { mood: 'Laughing' }
             );
           } else {
             b.classList.add('is-wrong');
-            fb.textContent = `Good try! Correct answer: ${item.quiz.answer} — ${item.quiz.explain}`;
+            fb.textContent = `Good try! Correct answer: ${expectedAnswer} — ${item.quiz.explain}`;
             fb.style.color = '#B91C1C';
-            window.GanitVoice?.speak(
-              `Koi baat nahi! Sahi jawab ${item.quiz.answer} hai. ${item.quiz.explain}`,
-              `Good try! The answer is ${item.quiz.answer}. ${item.quiz.explain}`,
+            window.MathsVoice?.speak(
+              `Good try! The answer is ${expectedAnswer}. ${item.quiz.explain}`,
+              {
+                ur: `کوئی بات نہیں! درست جواب ${expectedAnswer} ہے۔`,
+                roman: `Koi baat nahi! Durust jawab ${expectedAnswer} hai.`
+              },
               { mood: 'Hopeful' }
             );
           }
@@ -232,7 +257,7 @@
       quizWrap.appendChild(optsRow);
       quizWrap.appendChild(fb);
 
-      card.append(head, enP, exBox, tipBox, speakBtn, quizWrap);
+      card.append(head, enP, exBox, tipBox, btnRow, quizWrap);
       host.appendChild(card);
     });
   }
@@ -291,11 +316,12 @@
         }
       };
 
-      if (window.GanitVoice?.speak) {
-        window.GanitVoice.speak(step.voiceHi, step.voiceEn, {
-          mood: 'Singing',
-          onEnd: playNext
-        });
+      if (window.MathsVoice?.speak) {
+        window.MathsVoice.speak(
+          step.voiceEn,
+          { ur: step.voiceUr, roman: step.voiceUrRoman },
+          { mood: 'Singing', onEnd: playNext }
+        );
       } else {
         playNext();
       }
@@ -314,7 +340,7 @@
     const concept = concepts[state.activeConceptIdx];
     const steps = concept.steps || [];
     if (state.activeStepIdx >= steps.length) state.activeStepIdx = 0;
-    const step = steps[state.activeStepIdx] || { heading: '', text: '', formula: '', voiceHi: '', voiceEn: '' };
+    const step = steps[state.activeStepIdx] || { heading: '', text: '', formula: '', voiceEn: '', voiceUr: '', voiceUrRoman: '' };
 
     // Concept Playlist Bar
     const playlist = document.createElement('div');
@@ -417,7 +443,25 @@
     listenStepBtn.addEventListener('click', () => {
       stopAutoPlay();
       renderChapters();
-      window.GanitVoice?.speak(step.voiceHi, step.voiceEn, { mood: 'Singing' });
+      window.MathsVoice?.speak(
+        step.voiceEn,
+        { ur: step.voiceUr, roman: step.voiceUrRoman },
+        { mood: 'Singing' }
+      );
+    });
+
+    const urduStepBtn = document.createElement('button');
+    urduStepBtn.type = 'button';
+    urduStepBtn.className = 'btn btn-soft btn-sm';
+    urduStepBtn.textContent = 'Translate Step to Urdu';
+    urduStepBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      renderChapters();
+      window.MathsVoice?.speakUrduNow(
+        step.voiceEn,
+        { ur: step.voiceUr, roman: step.voiceUrRoman },
+        { mood: 'Singing' }
+      );
     });
 
     const prevBtn = document.createElement('button');
@@ -460,7 +504,7 @@
       });
     }
 
-    controls.append(autoBtn, listenStepBtn, prevBtn, nextBtn);
+    controls.append(autoBtn, listenStepBtn, urduStepBtn, prevBtn, nextBtn);
     stepPanel.append(dotsWrap, stepHeading, stepText, formulaPill, controls);
 
     theater.append(stageWrap, stepPanel);
@@ -507,15 +551,21 @@
           answeredMap[qIdx] = opt;
           const allAnswered = ch.quiz.every((_, i) => answeredMap[i] !== undefined);
           if (opt === qObj.a) {
-            window.GanitVoice?.speak(
-              `Shabash! Bilkul sahi! ${qObj.why}`,
+            window.MathsVoice?.speak(
               `Great job! Correct! ${qObj.why}`,
+              {
+                ur: `بہت خوب! بالکل درست جواب!`,
+                roman: `Bahut khoob! Bilkul durust jawab!`
+              },
               { mood: 'Laughing' }
             );
           } else {
-            window.GanitVoice?.speak(
-              `Dhyaan se dekho! Sahi jawab ${qObj.a} hai. ${qObj.why}`,
+            window.MathsVoice?.speak(
               `Look closely! The right answer is ${qObj.a}. ${qObj.why}`,
+              {
+                ur: `غور سے دیکھیں! درست جواب ${qObj.a} ہے۔`,
+                roman: `Ghaur se dekhein! Durust jawab ${qObj.a} hai.`
+              },
               { mood: 'Hopeful' }
             );
           }
@@ -532,7 +582,7 @@
 
       if (prevPick !== undefined) {
         if (prevPick === qObj.a) {
-          fb.textContent = `Shabash! ${qObj.why}`;
+          fb.textContent = `Awesome! ${qObj.why}`;
           fb.style.color = '#15803D';
         } else {
           fb.textContent = `Answer: ${qObj.a} — ${qObj.why}`;
@@ -619,7 +669,15 @@
     sumBtn.className = 'btn btn-accent btn-sm';
     sumBtn.textContent = 'Listen Chapter Summary';
     sumBtn.addEventListener('click', () => {
-      window.GanitVoice?.speak(ch.summaryHi, ch.summaryEn, { mood: 'Singing' });
+      window.MathsVoice?.speak(ch.summaryEn, ch.summaryUr, { mood: 'Singing' });
+    });
+
+    const sumUrduBtn = document.createElement('button');
+    sumUrduBtn.type = 'button';
+    sumUrduBtn.className = 'btn btn-soft btn-sm';
+    sumUrduBtn.textContent = 'Summary in Urdu';
+    sumUrduBtn.addEventListener('click', () => {
+      window.MathsVoice?.speakUrduNow(ch.summaryEn, ch.summaryUr, { mood: 'Singing' });
     });
 
     const nextChBtn = document.createElement('button');
@@ -629,7 +687,7 @@
     nextChBtn.textContent = ch.id < 14 ? `Next: Ch ${nextId} ->` : 'Back to Ch 1 ->';
     nextChBtn.addEventListener('click', () => openChapterStudio(nextId));
 
-    rightBtns.append(sumBtn, nextChBtn);
+    rightBtns.append(sumBtn, sumUrduBtn, nextChBtn);
     topbar.append(backBtn, rightBtns);
 
     // Chapter Header Info
@@ -722,9 +780,12 @@
 
     document.getElementById('science-soon-btn')?.addEventListener('click', () => {
       showToast('Science Part 1 & Part 2 PDFs detected! Tell me when you want the Science site!');
-      window.GanitVoice?.speak(
-        'Vigyan yani Science ki dono kitabein ready hain! Jab aap kahenge, hum Science ki animated website bhi bana denge!',
+      window.MathsVoice?.speak(
         'Both Class 10 Science textbooks are ready! Say the word and we will build the Science website too!',
+        {
+          ur: 'سائنس کی دونوں کتابیں تیار ہیں! جب آپ کہیں گے، ہم سائنس کی اینیمیٹڈ ویب سائٹ بھی بنا دیں گے۔',
+          roman: 'Science ki dono kitabein ready hain! Jab aap kahenge, hum Science ki animated website bhi bana denge!'
+        },
         { mood: 'Hopeful' }
       );
     });
@@ -742,7 +803,7 @@
 
     document.getElementById('celebration-close')?.addEventListener('click', () => {
       document.getElementById('celebration-dialog')?.close();
-      window.GanitVoice?.setMood('Hopeful');
+      window.MathsVoice?.setMood('Hopeful');
     });
 
     document.getElementById('open-buddies-btn')?.addEventListener('click', () => {
@@ -759,9 +820,12 @@
     });
 
     document.getElementById('hero-speak-welcome')?.addEventListener('click', () => {
-      window.GanitVoice?.speak(
-        'Namaste dosto! Ganit Mitra mein aapka swagat hai! Yahan hum animations, 2 se 12 tables, guna-bhaag lab aur Class 10 ke saare 14 chapters step by step seekhenge!',
-        'Welcome to Ganit Mitra! Here we learn basic maths, tables 2 to 12, multiplication and division, and all 14 Class 10 chapters with step-by-step animations!',
+      window.MathsVoice?.speak(
+        'Welcome to Maths Buddy! Here we learn basic maths, tables 2 to 12, multiplication and division, and all 14 Class 10 chapters with step-by-step animations!',
+        {
+          ur: 'میتھس بڈی میں خوش آمدید! یہاں ہم بنیادی ریاضی، 2 سے 12 تک پہاڑے، ضرب و تقسیم اور دسویں جماعت کے تمام 14 ابواب اینیمیشن کے ساتھ سیکھیں گے۔',
+          roman: 'Maths Buddy mein khush amdeed! Yahan hum basic maths, 2 se 12 tables, zarb wa taqseem aur Class 10 ke tamam 14 chapters animations ke saath seekhenge!'
+        },
         { mood: 'Laughing' }
       );
     });
@@ -777,7 +841,7 @@
   function boot() {
     loadProgress();
     saveProgress();
-    window.GanitVoice?.init();
+    window.MathsVoice?.init();
     renderBasics();
     window.MultDivLab?.init();
     window.TablesTrainer?.init();
@@ -786,7 +850,7 @@
     initNavigation();
   }
 
-  window.GanitApp = {
+  window.MathsApp = {
     addStars,
     addStar,
     openCelebration,

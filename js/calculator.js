@@ -1,7 +1,7 @@
 /**
  * Smart Kid & Class 10 Calculator
  * Safe recursive-descent math parser (no raw eval / Function on arbitrary input).
- * Supports +, -, *, /, ^, %, parentheses, sqrt(), sin/cos/tan in degrees, pi, e, and history.
+ * 100% English UI & speech by default + Optional Urdu voice translation.
  */
 (function () {
   const historyList = [];
@@ -163,19 +163,32 @@
     return Math.round(result * 1e10) / 1e10;
   }
 
-  function speakResult(ex, res) {
-    const spokenExpr = ex
-      .replace(/\*/g, ' guna ')
-      .replace(/\//g, ' bhaag ')
+  function speakResult(ex, res, forceUrdu = false) {
+    const cleanEx = String(ex || '0');
+    const enExpr = cleanEx
+      .replace(/\*/g, ' times ')
+      .replace(/\//g, ' divided by ')
+      .replace(/\+/g, ' plus ')
+      .replace(/-/g, ' minus ')
+      .replace(/\^2/g, ' squared ')
+      .replace(/sqrt/g, ' square root of ');
+    const romanUrExpr = cleanEx
+      .replace(/\*/g, ' zarb ')
+      .replace(/\//g, ' taqseem ')
       .replace(/\+/g, ' jama ')
-      .replace(/-/g, ' ghata ')
-      .replace(/\^2/g, ' ka varg ')
-      .replace(/sqrt/g, ' vargmool ');
-    window.GanitVoice?.speak(
-      `${spokenExpr} barabar ${res} hota hai!`,
-      `${ex} equals ${res}.`,
-      { mood: 'Singing' }
-    );
+      .replace(/-/g, ' tafreeq ')
+      .replace(/\^2/g, ' ka murabba ')
+      .replace(/sqrt/g, ' jazar ');
+    const urObj = {
+      ur: `${romanUrExpr} برابر ${res} ہے`,
+      roman: `${romanUrExpr} barabar ${res} hai`
+    };
+    const enLine = `${enExpr} equals ${res}.`;
+    if (forceUrdu) {
+      window.MathsVoice?.speakUrduNow(enLine, urObj, { mood: 'Singing' });
+    } else {
+      window.MathsVoice?.speak(enLine, urObj, { mood: 'Singing' });
+    }
   }
 
   function render() {
@@ -240,7 +253,7 @@
           <div style="display:flex;align-items:center;gap:12px;">
             <img src="assets/animations/loader-cat.svg" alt="Helper cat beside calculator" style="width:64px;height:64px;flex-shrink:0;">
             <div>
-              <h3 style="margin:0;">Talking Calculator (Hindi Voice)</h3>
+              <h3 style="margin:0;">Talking Calculator</h3>
               <p style="margin:4px 0 0;font-size:0.9rem;color:#475569;">Supports Class 10 formulas like <code>sin(30)</code>, <code>sqrt(144)</code>, and <code>pi * 7^2</code>!</p>
             </div>
           </div>
@@ -254,6 +267,10 @@
               <button type="button" class="chip-btn" data-preset="sin(30)+cos(60)">sin(30)+cos(60)</button>
               <button type="button" class="chip-btn" data-preset="pi*7^2">Area pi×7^2</button>
             </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-soft btn-sm" id="calc-urdu-btn">Speak Answer in Urdu</button>
           </div>
 
           <h4 style="margin:16px 0 8px;">Calculation History (Click to Reuse)</h4>
@@ -271,7 +288,7 @@
       </div>
     `;
 
-    function computeNow(shouldSpeak) {
+    function computeNow(shouldSpeak, forceUrdu = false) {
       try {
         const res = evaluateMath(expr);
         lastResult = String(res);
@@ -279,7 +296,7 @@
           historyList.unshift({ ex: expr, res: lastResult });
           if (historyList.length > 10) historyList.pop();
         }
-        if (shouldSpeak) speakResult(expr || '0', lastResult);
+        if (shouldSpeak) speakResult(expr || '0', lastResult, forceUrdu);
       } catch (err) {
         lastResult = err.message || 'Error';
       }
@@ -300,7 +317,7 @@
         } else if (act === 'eq') {
           computeNow(false);
         } else if (act === 'speak') {
-          computeNow(true);
+          computeNow(true, false);
         } else if (val) {
           expr += val;
           render();
@@ -308,10 +325,14 @@
       });
     });
 
+    stage.querySelector('#calc-urdu-btn')?.addEventListener('click', () => {
+      computeNow(true, true);
+    });
+
     stage.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         expr = btn.dataset.preset;
-        computeNow(true);
+        computeNow(true, false);
       });
     });
 

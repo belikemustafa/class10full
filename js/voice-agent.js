@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Hindi Voice Tutor ("Ganit Mitra") + Moods.json Lottie Controller
-   All on-screen captions & scripts use English letters (Hinglish / English)
+   Voice Tutor ("Maths Buddy") + Moods.json Lottie Controller
+   100% English UI & default English speech.
+   Uses Urdu (ur-PK / ur-IN, with Roman Urdu fallback if no Urdu OS voice exists)
+   ONLY when the user explicitly requests Urdu voice translation!
    ========================================================================== */
 (function () {
   const MOOD_FRAMES = {
@@ -15,47 +17,72 @@
   const DOUBT_ANSWERS = [
     {
       label: 'How does Multiply work?',
-      hi: 'Multiplication ka matlab hota hai ek hi number ko baar-baar add karna! Jaise 3 times 4 ka matlab hai 4 ko 3 baar add karna: 4 plus 4 plus 4 equals 12!',
-      en: 'Multiplication is fast repeated addition! 3 times 4 means adding 4 three times: 4 plus 4 plus 4 equals 12.'
+      en: 'Multiplication is fast repeated addition! 3 times 4 means adding 4 three times: 4 plus 4 plus 4 equals 12.',
+      ur: {
+        ur: 'ضرب کا مطلب ہے ایک ہی عدد کو بار بار جمع کرنا! جیسے 3 ضرب 4 کا مطلب ہے 4 کو تین بار جمع کرنا، یعنی 12۔',
+        roman: 'Zarb ka matlab hai ek hi adad ko baar baar jama karna! Jaise 3 zarb 4 ka matlab hai 4 ko teen baar jama karna, yaani 12.'
+      }
     },
     {
       label: 'How does Divide work?',
-      hi: 'Division ka matlab hai cheezon ko barabar-barabar baantna! Jaise 12 laddoo 3 doston mein baantein, toh har dost ko 4 laddoo milenge aur 0 bachega.',
-      en: 'Division means fair sharing! Sharing 12 sweets equally among 3 friends gives 4 sweets each, with 0 remainder.'
+      en: 'Division means fair sharing! Sharing 12 cookies equally among 3 friends gives 4 cookies each, with 0 left over.',
+      ur: {
+        ur: 'تقسیم کا مطلب ہے برابر برابر بانٹنا! اگر 12 بسکٹ 3 دوستوں میں برابر بانٹیں تو ہر ایک کو 4 ملیں گے اور 0 بچے گا۔',
+        roman: 'Taqseem ka matlab hai barabar barabar baantna! Agar 12 cookies 3 doston mein baantein toh har ek ko 4 milenge aur 0 bachega.'
+      }
     },
     {
       label: 'Pythagoras Trick',
-      hi: 'Pythagoras Theorem sirf right-angled triangle mein lagta hai: Hypotenuse square equals Base square plus Perpendicular square! Jaise 3, 4 aur 5!',
-      en: 'Pythagoras Theorem works on right triangles: Hypotenuse squared equals Base squared plus Perpendicular squared, like 3, 4, 5!'
+      en: 'Pythagoras Theorem works on right triangles: Hypotenuse squared equals Base squared plus Perpendicular squared, like 3, 4, 5!',
+      ur: {
+        ur: 'فیثاغورث کا اصول قائمۃ الزاویہ مثلث پر لاگو ہوتا ہے: وتر کا مربع برابر ہے قاعدہ کے مربع جمع عمود کے مربع کے، جیسے 3، 4، 5۔',
+        roman: 'Pythagoras theorem right-angled triangle par lagta hai: Hypotenuse ka murabba Base aur Perpendicular ke murabbon ke majmuay ke barabar hota hai, jaise 3, 4, 5!'
+      }
     },
     {
       label: 'Trigonometry 0 to 90 Trick',
-      hi: 'Sin ke values yaad karne ki easy trick: 0, 1, 2, 3, 4 likho, sabko 4 se divide karo aur square root lo! Bas 0, 1/2, 1/root 2, root 3/2 aur 1 mil gaya!',
-      en: 'Easy Trigonometry trick for sine: take 0, 1, 2, 3, 4, divide each by 4 and take square root! You get 0, 1/2, 1/root 2, root 3/2, and 1.'
+      en: 'Easy Trigonometry trick for sine: take 0, 1, 2, 3, 4, divide each by 4 and take square root! You get 0, 1/2, 1/root 2, root 3/2, and 1.',
+      ur: {
+        ur: 'سائن کی قدریں یاد کرنے کا آسان طریقہ: 0، 1، 2، 3، 4 لکھیں، سب کو 4 پر تقسیم کریں اور جزر لیں! جواب 0، 1/2، 1/root 2، root 3/2 اور 1 آتا ہے۔',
+        roman: 'Sine ki qadrein yaad rakhne ka aasaan tareeqa: 0, 1, 2, 3, 4 likhein, sab ko 4 par taqseem karein aur square root lein! Bas 0, 1/2, 1/root 2, root 3/2 aur 1 mil gaya.'
+      }
     },
     {
       label: 'Quadratic Formula',
-      hi: 'Sridharacharya ka Quadratic Formula hai: x equals minus b, plus or minus square root of b square minus 4ac, whole divided by 2a!',
-      en: 'The Quadratic Formula by Sridharacharya is: x equals minus b, plus or minus square root of b squared minus 4ac, all divided by 2a.'
+      en: 'The Quadratic Formula is: x equals minus b, plus or minus square root of b squared minus 4ac, all divided by 2a.',
+      ur: {
+        ur: 'دو درجی فارمولا یہ ہے: x برابر ہے منفی b، جمع یا تفریق جزر b مربع منفی 4ac، تقسیم 2a۔',
+        roman: 'Quadratic Formula yeh hai: x barabar hai manfi b, jama ya tafreeq square root b murabba manfi 4ac, taqseem 2a.'
+      }
     },
     {
       label: 'Probability Rule',
-      hi: 'Probability hamesha 0 aur 1 ke beech hoti hai. Impossible event ki probability 0 hoti hai, aur sure event ki probability 1 hoti hai!',
-      en: 'Probability is always between 0 and 1. An impossible event has probability 0, and a sure event has probability 1.'
+      en: 'Probability is always between 0 and 1. An impossible event has probability 0, and a sure event has probability 1.',
+      ur: {
+        ur: 'امکان یعنی پراببلیٹی ہمیشہ 0 اور 1 کے درمیان ہوتی ہے۔ ناممکن واقعے کا امکان 0 اور یقینی واقعے کا امکان 1 ہوتا ہے۔',
+        roman: 'Probability hamesha 0 aur 1 ke darmiyan hoti hai. Namumkin waqiye ki probability 0 aur yaqeeni waqiye ki 1 hoti hai.'
+      }
     }
   ];
+
+  const DEFAULT_EN = 'Hello! I am Maths Buddy. Click any chapter or concept to watch step-by-step animations and hear clear explanations!';
+  const DEFAULT_UR = {
+    ur: 'السلام علیکم! میں میتھس بڈی ہوں۔ کسی بھی باب یا تصور پر کلک کریں اور مرحلہ وار اینیمیشن کے ساتھ آسانی سے سمجھیں۔',
+    roman: 'Assalamu alaikum! Main Maths Buddy hoon. Kisi bhi chapter ya concept par click karein aur step-by-step animation ke saath aasani se samjhein!'
+  };
 
   const state = {
     voices: [],
     selectedVoiceURI: '',
     rate: 0.95,
-    langMode: 'hi', // 'hi' (Hinglish with hi-IN voice) | 'en' (Simple English)
+    langMode: 'en', // 'en' ALWAYS default; switches to 'ur' ONLY if user toggles or asks for Urdu voice
     isSpeaking: false,
     isPaused: false,
+    activeIsUrdu: false,
     queue: [],
     queueIndex: 0,
-    lastHi: 'Namaste! Main Ganit Mitra hoon. Kisi bhi chapter ya concept par click karein aur animation ke saath aasani se samjhein!',
-    lastEn: 'Hello! I am Ganit Mitra. Click any chapter or concept to watch step-by-step animations and hear clear explanations!',
+    lastEn: DEFAULT_EN,
+    lastUr: DEFAULT_UR,
     lottieAnim: null,
     currentMood: 'Hopeful',
     fallbackTimer: null,
@@ -64,6 +91,19 @@
 
   function el(id) {
     return document.getElementById(id);
+  }
+
+  function normalizeUrPayload(payload, fallbackEn) {
+    if (!payload) {
+      return { ur: fallbackEn || '', roman: fallbackEn || '' };
+    }
+    if (typeof payload === 'string') {
+      return { ur: payload, roman: payload };
+    }
+    return {
+      ur: payload.ur || payload.roman || fallbackEn || '',
+      roman: payload.roman || payload.ur || fallbackEn || ''
+    };
   }
 
   function initMoodsLottie() {
@@ -95,7 +135,7 @@
   }
 
   function renderFallbackCat(container) {
-    container.innerHTML = '<img src="assets/animations/loader-cat.svg" alt="Ganit Mitra Mascot" style="width:48px;height:48px;object-fit:contain;">';
+    container.innerHTML = '<img src="assets/animations/loader-cat.svg" alt="Maths Buddy Mascot" style="width:48px;height:48px;object-fit:contain;">';
   }
 
   function setMood(moodName) {
@@ -110,29 +150,43 @@
     }
   }
 
-  function pickBestVoice(voices, langMode) {
+  function findUrduVoice(voices) {
+    const urVoices = voices.filter(v => /^ur(-|_|$)/i.test(v.lang) || /urdu/i.test(v.name));
+    return (
+      urVoices.find(v => /natural|google|asad|uzma|gul|salman/i.test(v.name)) ||
+      urVoices[0] ||
+      null
+    );
+  }
+
+  function findEnglishVoice(voices) {
+    const enVoices = voices.filter(v => /^en(-|_|$)/i.test(v.lang));
+    return (
+      enVoices.find(v => /natural|google|aria|jenny|guy|libby|samantha/i.test(v.name)) ||
+      enVoices.find(v => /^en-(US|GB|AU|IN)/i.test(v.lang)) ||
+      enVoices[0] ||
+      voices[0] ||
+      null
+    );
+  }
+
+  function pickBestVoice(voices, useUrdu) {
     if (!voices.length) return null;
+    if (useUrdu) {
+      return findUrduVoice(voices) || findEnglishVoice(voices);
+    }
     if (state.selectedVoiceURI) {
       const chosen = voices.find(v => v.voiceURI === state.selectedVoiceURI);
-      if (chosen) return chosen;
+      if (chosen && /^en(-|_|$)/i.test(chosen.lang)) return chosen;
     }
-
-    if (langMode === 'hi') {
-      const hiVoices = voices.filter(v => /^hi(-|_|$)/i.test(v.lang) || /hindi/i.test(v.name));
-      const preferred =
-        hiVoices.find(v => /natural|swara|madhur|google/i.test(v.name)) ||
-        hiVoices.find(v => /kalpana|hemant|lekha/i.test(v.name)) ||
-        hiVoices[0];
-      if (preferred) return preferred;
-    }
-
-    const enIn = voices.find(v => /^en-IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-    return enIn || voices[0];
+    return findEnglishVoice(voices);
   }
 
   function populateVoices() {
-    if (!('speechSynthesis' in window)) return;
-    const voices = window.speechSynthesis.getVoices() || [];
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) return;
+    const rawVoices = window.speechSynthesis.getVoices() || [];
+    const allowed = rawVoices.filter(v => /^(en|ur)(-|_|$)/i.test(v.lang) || /english|urdu/i.test(v.name));
+    const voices = allowed.length ? allowed : rawVoices;
     state.voices = voices;
 
     const select = el('voice-select');
@@ -141,15 +195,14 @@
     select.innerHTML = '';
 
     const sorted = [...voices].sort((a, b) => {
-      const aHi = /^hi/i.test(a.lang) ? 0 : /^en-IN/i.test(a.lang) ? 1 : 2;
-      const bHi = /^hi/i.test(b.lang) ? 0 : /^en-IN/i.test(b.lang) ? 1 : 2;
-      return aHi - bHi || a.name.localeCompare(b.name);
+      const rank = (v) => (/^en-(US|GB|IN)/i.test(v.lang) ? 0 : /^en/i.test(v.lang) ? 1 : /^ur/i.test(v.lang) ? 2 : 3);
+      return rank(a) - rank(b) || a.name.localeCompare(b.name);
     });
 
     if (!sorted.length) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = 'Default Browser Voice';
+      opt.textContent = 'Default Browser English Voice';
       select.appendChild(opt);
       return;
     }
@@ -165,7 +218,7 @@
       select.value = prev;
       state.selectedVoiceURI = prev;
     } else {
-      const best = pickBestVoice(sorted, state.langMode);
+      const best = pickBestVoice(sorted, state.langMode === 'ur');
       if (best) {
         select.value = best.voiceURI;
         state.selectedVoiceURI = best.voiceURI;
@@ -174,16 +227,16 @@
 
     const hint = el('voice-availability-note');
     if (hint) {
-      const hasHindi = sorted.some(v => /^hi/i.test(v.lang) || /hindi/i.test(v.name));
-      hint.textContent = hasHindi
-        ? 'Hindi TTS voice ready!'
-        : 'Hindi voice pack not found on device — reading with best available voice + live captions.';
+      const hasUrdu = sorted.some(v => /^ur(-|_|$)/i.test(v.lang) || /urdu/i.test(v.name));
+      hint.textContent = hasUrdu
+        ? 'English voice active; Urdu voice pack ready for translation!'
+        : 'English voice ready (Roman Urdu voice fallback available if Urdu translation is requested).';
     }
   }
 
   function splitIntoSentences(text) {
     return String(text || '')
-      .split(/(?<=[.!?])\s+/)
+      .split(/(?<=[.!?۔])\s+/)
       .map(s => s.trim())
       .filter(Boolean);
   }
@@ -192,9 +245,19 @@
     const caption = el('voice-caption');
     const playPauseBtn = el('voice-play-pause');
     const statusBadge = el('voice-status-badge');
+    const langToggle = el('voice-lang-toggle');
 
     if (caption) {
-      caption.textContent = state.langMode === 'hi' ? state.lastHi : state.lastEn;
+      // Keep UI text 100% English at all times
+      caption.textContent = state.activeIsUrdu && state.isSpeaking
+        ? `[Urdu Voice Translation] ${state.lastEn}`
+        : state.lastEn;
+    }
+
+    if (langToggle) {
+      langToggle.textContent = state.langMode === 'ur'
+        ? 'Voice: Urdu Translation'
+        : 'Voice: English';
     }
 
     if (playPauseBtn) {
@@ -212,7 +275,7 @@
 
     if (statusBadge) {
       statusBadge.textContent = state.isSpeaking
-        ? (state.isPaused ? 'Paused' : 'Speaking...')
+        ? (state.isPaused ? 'Paused' : (state.activeIsUrdu ? 'Urdu Voice...' : 'Speaking...'))
         : 'Ready';
     }
   }
@@ -227,17 +290,18 @@
     state.queueIndex = 0;
     state.isSpeaking = false;
     state.isPaused = false;
-    if ('speechSynthesis' in window) {
+    state.activeIsUrdu = false;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
     setMood('Hopeful');
     updateUIState();
   }
 
-  function speakNextChunk(sessionId, onComplete) {
+  function speakNextChunk(sessionId, useUrdu, onComplete) {
     if (sessionId !== state.speechSession) return;
 
-    if (!('speechSynthesis' in window)) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) {
       state.isSpeaking = false;
       updateUIState();
       if (typeof onComplete === 'function') {
@@ -249,6 +313,7 @@
     if (state.queueIndex >= state.queue.length) {
       state.isSpeaking = false;
       state.isPaused = false;
+      state.activeIsUrdu = false;
       setMood('Hopeful');
       updateUIState();
       if (typeof onComplete === 'function') onComplete();
@@ -257,15 +322,15 @@
 
     const chunk = state.queue[state.queueIndex];
     const utter = new SpeechSynthesisUtterance(chunk);
-    const voice = pickBestVoice(state.voices, state.langMode);
+    const voice = pickBestVoice(state.voices, useUrdu);
     if (voice) {
       utter.voice = voice;
       utter.lang = voice.lang;
     } else {
-      utter.lang = state.langMode === 'hi' ? 'hi-IN' : 'en-IN';
+      utter.lang = useUrdu ? 'ur-PK' : 'en-US';
     }
     utter.rate = state.rate;
-    utter.pitch = 1.04;
+    utter.pitch = 1.03;
 
     let finished = false;
     const advance = () => {
@@ -273,7 +338,7 @@
       finished = true;
       if (!state.isSpeaking) return;
       state.queueIndex += 1;
-      speakNextChunk(sessionId, onComplete);
+      speakNextChunk(sessionId, useUrdu, onComplete);
     };
 
     utter.onend = advance;
@@ -282,6 +347,7 @@
       finished = true;
       state.isSpeaking = false;
       state.isPaused = false;
+      state.activeIsUrdu = false;
       setMood('Hopeful');
       updateUIState();
       if (typeof onComplete === 'function') {
@@ -292,20 +358,25 @@
     window.speechSynthesis.speak(utter);
   }
 
-  function speak(hiText, enText, options = {}) {
-    const hi = hiText || enText || '';
-    const en = enText || hiText || '';
-    state.lastHi = hi;
+  function startSpeech(enText, urPayload, useUrdu, options = {}) {
+    const en = enText || DEFAULT_EN;
+    const urObj = normalizeUrPayload(urPayload, en);
     state.lastEn = en;
+    state.lastUr = urObj;
 
-    const textToRead = state.langMode === 'hi' ? hi : en;
+    let textToRead = en;
+    if (useUrdu) {
+      const hasNativeUrdu = Boolean(findUrduVoice(state.voices));
+      textToRead = hasNativeUrdu ? urObj.ur : urObj.roman;
+    }
     const mood = options.mood || 'Singing';
 
     stop();
     const mySession = state.speechSession;
+    state.activeIsUrdu = Boolean(useUrdu);
     setMood(mood);
 
-    if (!('speechSynthesis' in window)) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) {
       updateUIState();
       if (typeof options.onEnd === 'function') {
         state.fallbackTimer = setTimeout(options.onEnd, 3200);
@@ -318,13 +389,22 @@
     state.isSpeaking = true;
     state.isPaused = false;
     updateUIState();
-    speakNextChunk(mySession, options.onEnd);
+    speakNextChunk(mySession, useUrdu, options.onEnd);
+  }
+
+  function speak(enText, urPayload, options = {}) {
+    const useUrdu = options.forceUrdu === true || state.langMode === 'ur';
+    startSpeech(enText, urPayload, useUrdu, options);
+  }
+
+  function speakUrduNow(enText, urPayload, options = {}) {
+    startSpeech(enText || state.lastEn, urPayload || state.lastUr, true, options);
   }
 
   function togglePlayPause() {
-    if (!('speechSynthesis' in window)) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) return;
     if (!state.isSpeaking) {
-      speak(state.lastHi, state.lastEn);
+      speak(state.lastEn, state.lastUr);
       return;
     }
     if (state.isPaused) {
@@ -341,7 +421,7 @@
 
   function initControls() {
     populateVoices();
-    if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = populateVoices;
     }
 
@@ -350,6 +430,7 @@
     const replayBtn = el('voice-replay');
     const rateSelect = el('voice-rate');
     const langToggle = el('voice-lang-toggle');
+    const translateUrduBtn = el('voice-translate-urdu');
     const voiceSelect = el('voice-select');
     const drawerToggle = el('voice-drawer-toggle');
     const drawer = el('voice-drawer');
@@ -359,18 +440,21 @@
 
     playPauseBtn?.addEventListener('click', togglePlayPause);
     stopBtn?.addEventListener('click', stop);
-    replayBtn?.addEventListener('click', () => speak(state.lastHi, state.lastEn));
+    replayBtn?.addEventListener('click', () => speak(state.lastEn, state.lastUr));
 
     rateSelect?.addEventListener('change', (e) => {
       state.rate = parseFloat(e.target.value) || 0.95;
     });
 
     langToggle?.addEventListener('click', () => {
-      state.langMode = state.langMode === 'hi' ? 'en' : 'hi';
-      langToggle.textContent = state.langMode === 'hi' ? 'Voice: Hinglish (Hindi Voice)' : 'Voice: Simple English';
+      state.langMode = state.langMode === 'en' ? 'ur' : 'en';
       state.selectedVoiceURI = '';
       populateVoices();
       updateUIState();
+    });
+
+    translateUrduBtn?.addEventListener('click', () => {
+      speakUrduNow(state.lastEn, state.lastUr, { mood: 'Singing' });
     });
 
     voiceSelect?.addEventListener('change', (e) => {
@@ -392,7 +476,7 @@
         btn.type = 'button';
         btn.className = 'chip-btn';
         btn.textContent = item.label;
-        btn.addEventListener('click', () => speak(item.hi, item.en, { mood: 'Singing' }));
+        btn.addEventListener('click', () => speak(item.en, item.ur, { mood: 'Singing' }));
         chipsContainer.appendChild(btn);
       }
     }
@@ -401,16 +485,17 @@
       e.preventDefault();
       const val = customInput?.value.trim();
       if (!val) return;
-      speak(val, val, { mood: 'Singing' });
+      speak(val, { ur: val, roman: val }, { mood: 'Singing' });
     });
 
     initMoodsLottie();
     updateUIState();
   }
 
-  window.GanitVoice = {
+  window.MathsVoice = {
     init: initControls,
     speak,
+    speakUrduNow,
     stop,
     setMood,
     getMode: () => state.langMode

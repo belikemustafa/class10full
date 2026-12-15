@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ganit Mitra — Class 10 Maths Fun
+   Maths Buddy — Class 10 Maths Fun
    Playful Claymorphism Design System + Chapter Concept Studio Animations
    ========================================================================== */
 
@@ -498,7 +498,7 @@ p {
   margin-bottom: 16px;
 }
 
-.hero-hindi-banner {
+.hero-voice-banner {
   background: var(--color-surface);
   border: 3px solid #FCD34D;
   border-radius: var(--radius-md);
@@ -627,7 +627,7 @@ p {
   margin-bottom: 10px;
 }
 
-.hindi-box {
+.info-box {
   background: #FFFBEB;
   border: 2px solid #FCD34D;
   border-radius: var(--radius-sm);
@@ -1250,7 +1250,7 @@ p {
   color: #FFFFFF;
 }
 
-/* Floating / Docked Hindi Voice Tutor Bar */
+/* Floating / Docked Voice Tutor Bar */
 .voice-dock {
   position: fixed;
   left: 12px;

@@ -72,7 +72,7 @@
           <div><strong>${a}</strong> = ${fa.join(' × ')}</div>
           <div><strong>${b}</strong> = ${fb.join(' × ')}</div>
         </div>
-        <div class="hindi-box">
+        <div class="info-box">
           <strong>HCF(${a}, ${b}) = ${hcf}</strong> | <strong>LCM(${a}, ${b}) = ${lcm}</strong><br>
           Check: HCF × LCM = ${hcf * lcm} and a × b = ${a * b} (Match!)
         </div>
@@ -182,7 +182,7 @@
       } else {
         status = 'Parallel Lines (a₁/a₂ = b₁/b₂ ≠ c₁/c₂) → No Solution (Inconsistent)!';
       }
-      host.querySelector('#ch3-out').innerHTML = `<div class="hindi-box"><strong>Result:</strong> ${status}</div>`;
+      host.querySelector('#ch3-out').innerHTML = `<div class="info-box"><strong>Result:</strong> ${status}</div>`;
     };
     ['#l1a', '#l1b', '#l1c', '#l2a', '#l2b', '#l2c'].forEach(id => host.querySelector(id).addEventListener('input', update));
     update();
@@ -216,7 +216,7 @@
       }
       host.querySelector('#ch4-out').innerHTML = `
         <div class="example-box"><strong>Equation:</strong> ${a}x² + (${b})x + (${c}) = 0</div>
-        <div class="hindi-box"><strong>Discriminant D = b² − 4ac = ${D}</strong><br>${msg}</div>
+        <div class="info-box"><strong>Discriminant D = b² − 4ac = ${D}</strong><br>${msg}</div>
       `;
     };
     ['#q-a', '#q-b', '#q-c'].forEach(id => host.querySelector(id).addEventListener('input', update));
@@ -247,7 +247,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           ${terms.map((t, i) => `<span class="pill-tag pill-blue">a${i + 1} = ${t}</span>`).join('')}
         </div>
-        <div class="hindi-box">
+        <div class="info-box">
           <strong>a${n} = ${a} + (${n}−1)×(${d}) = ${an}</strong> | <strong>Sum S${n} = ${sn}</strong>
         </div>
       `;
@@ -322,7 +322,7 @@
           <circle cx="${sx2}" cy="${sy2}" r="5" fill="#DB2777"/>
           <circle cx="${smx}" cy="${smy}" r="5" fill="#15803D"/>
         </svg>
-        <div class="hindi-box">Distance PQ = <strong>${dist}</strong> | Mid-point M = <strong>(${mx}, ${my})</strong></div>
+        <div class="info-box">Distance PQ = <strong>${dist}</strong> | Mid-point M = <strong>(${mx}, ${my})</strong></div>
       `;
     };
     ['#c-x1', '#c-y1', '#c-x2', '#c-y2'].forEach(id => host.querySelector(id).addEventListener('input', update));
@@ -355,7 +355,7 @@
           <text x="${cx + 4}" y="${(by + ay) / 2}" font-weight="bold" font-size="12" fill="#DB2777">Opp</text>
           <text x="${(bx + cx) / 2 - 12}" y="${by + 15}" font-weight="bold" font-size="12" fill="#2563EB">Adj</text>
         </svg>
-        <div class="hindi-box">
+        <div class="info-box">
           sin(${deg}°) = <strong>${sinV}</strong> | cos(${deg}°) = <strong>${cosV}</strong> | tan(${deg}°) = <strong>${tanV}</strong><br>
           Identity check: sin²θ + cos²θ = <strong>${(Math.sin(rad) ** 2 + Math.cos(rad) ** 2).toFixed(2)}</strong>
         </div>
@@ -381,7 +381,7 @@
       host.querySelector('#h-ang-v').textContent = ang + '°';
       const height = (d * Math.tan((ang * Math.PI) / 180)).toFixed(2);
       host.querySelector('#ch9-out').innerHTML = `
-        <div class="hindi-box">
+        <div class="info-box">
           Tower Height = Distance × tan(${ang}°) = ${d} × tan(${ang}°) = <strong>${height} m</strong>!
         </div>
       `;
@@ -419,7 +419,7 @@
           <text x="98" y="128" font-weight="bold" font-size="12">R</text>
           <text x="237" y="79" font-weight="bold" font-size="12">P</text>
         </svg>
-        <div class="hindi-box">Tangent Length PQ = PR = √(${op}² − 5²) = <strong>${pq} cm</strong> (Always equal!)</div>
+        <div class="info-box">Tangent Length PQ = PR = √(${op}² − 5²) = <strong>${pq} cm</strong> (Always equal!)</div>
       `;
     };
     host.querySelector('#tan-dist').addEventListener('input', update);
@@ -451,7 +451,7 @@
           <circle cx="80" cy="80" r="55" fill="#EFF6FF" stroke="#93C5FD" stroke-width="3"/>
           <path d="M 80 80 L 135 80 A 55 55 0 ${largeArc} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
         </svg>
-        <div class="hindi-box">Sector Area = <strong>${area} cm²</strong> | Arc Length = <strong>${arc} cm</strong></div>
+        <div class="info-box">Sector Area = <strong>${area} cm²</strong> | Arc Length = <strong>${arc} cm</strong></div>
       `;
     };
     host.querySelector('#sec-r').addEventListener('input', update);
@@ -475,7 +475,7 @@
       const tsaToy = (2 * Math.PI * r * r + Math.PI * r * l).toFixed(2);
       const volToy = ((2 / 3) * Math.PI * r * r * r + (1 / 3) * Math.PI * r * r * h).toFixed(2);
       host.querySelector('#ch12-out').innerHTML = `
-        <div class="hindi-box">
+        <div class="info-box">
           <strong>Lattu Toy (Cone + Hemisphere):</strong><br>
           Slant height l = ${l.toFixed(2)} cm<br>
           Total Surface Area (2πr² + πrl) = <strong>${tsaToy} cm²</strong><br>
@@ -511,7 +511,7 @@
       nums.forEach(n => { freq[n] = (freq[n] || 0) + 1; });
       const mode = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
       host.querySelector('#ch13-out').innerHTML = `
-        <div class="hindi-box">
+        <div class="info-box">
           Mean = <strong>${mean}</strong> | Median = <strong>${median}</strong> | Mode = <strong>${mode}</strong>
         </div>
       `;
@@ -531,7 +531,7 @@
         <button type="button" id="toss-coin-btn" class="btn btn-secondary btn-sm">Toss Coin (H/T)</button>
         <button type="button" id="reset-prob-btn" class="btn btn-soft btn-sm">Reset</button>
       </div>
-      <div id="ch14-out" class="hindi-box">Click Roll Die or Toss Coin to compare experimental vs theoretical probability!</div>
+      <div id="ch14-out" class="info-box">Click Roll Die or Toss Coin to compare experimental vs theoretical probability!</div>
     `;
     const out = host.querySelector('#ch14-out');
     host.querySelector('#roll-die-btn').addEventListener('click', () => {

@@ -1,23 +1,11 @@
 /**
  * 2 to 12 Multiplication Tables Trainer + Interactive Speed Quiz
- * Romanized Hinglish chant pronunciation for Hindi Voice Tutor (zero Devanagari letters)
+ * 100% English UI + Optional On-Demand Urdu Voice Translation
  */
 (function () {
   let selectedTable = 2;
   let quizTarget = null;
   let streak = 0;
-
-  const HI_NUM = {
-    1: 'ek', 2: 'do', 3: 'teen', 4: 'chaar', 5: 'paanch',
-    6: 'chhah', 7: 'saat', 8: 'aath', 9: 'nau', 10: 'das',
-    11: 'gyarah', 12: 'barah'
-  };
-
-  const HI_MULT = {
-    1: 'ekam', 2: 'dooni', 3: 'tiya', 4: 'chauk', 5: 'panje',
-    6: 'chakke', 7: 'satte', 8: 'atthe', 9: 'nava', 10: 'dahai',
-    11: 'gyarah ja', 12: 'barah ja'
-  };
 
   function makeQuiz() {
     const a = selectedTable;
@@ -48,11 +36,10 @@
     const rowsHtml = Array.from({ length: 12 }, (_, idx) => {
       const m = idx + 1;
       const prod = selectedTable * m;
-      const chantHint = `${HI_NUM[selectedTable]} ${HI_MULT[m]} ${prod}`;
       return `
         <button type="button" class="table-row-btn" data-mult="${m}">
           <span><strong>${selectedTable} × ${m}</strong> = <span style="color:var(--color-primary);font-size:1.12rem;">${prod}</span></span>
-          <span style="font-size:0.82rem;color:var(--color-muted-fg);font-weight:700;">"${chantHint}" · Repeat: ${selectedTable} × ${m}</span>
+          <span style="font-size:0.82rem;color:var(--color-muted-fg);font-weight:700;">${selectedTable} times ${m} is ${prod}</span>
         </button>
       `;
     }).join('');
@@ -66,7 +53,10 @@
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <h3 style="margin:0;">Table of ${selectedTable}</h3>
-            <button type="button" class="btn btn-accent btn-sm" id="chant-table-btn">Chant Table of ${selectedTable} (Hindi Voice)</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-accent btn-sm" id="chant-table-btn">Chant Table of ${selectedTable}</button>
+              <button type="button" class="btn btn-soft btn-sm" id="chant-table-urdu-btn">Urdu Voice</button>
+            </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:7px;">
             ${rowsHtml}
@@ -94,8 +84,8 @@
           <div id="table-quiz-feedback" style="margin-top:12px;font-weight:800;">
             ${quizTarget.answered
               ? (quizTarget.picked === quizTarget.ans
-                ? `Shabash! ${quizTarget.a} × ${quizTarget.b} = ${quizTarget.ans}!`
-                : `Almost! Count ${quizTarget.b} times ${quizTarget.a} = ${quizTarget.ans}.`)
+                ? `Awesome! ${quizTarget.a} × ${quizTarget.b} = ${quizTarget.ans}!`
+                : `Almost! ${quizTarget.a} × ${quizTarget.b} = ${quizTarget.ans}.`)
               : 'Tap the right answer to earn stars!'}
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="next-table-q" style="margin-top:12px;">Next Question -></button>
@@ -115,24 +105,41 @@
       rowBtn.addEventListener('click', () => {
         const m = Number(rowBtn.dataset.mult);
         const prod = selectedTable * m;
-        window.GanitVoice?.speak(
-          `${HI_NUM[selectedTable]} ${HI_MULT[m]} ${prod}!`,
+        window.MathsVoice?.speak(
           `${selectedTable} times ${m} equals ${prod}.`,
+          {
+            ur: `${selectedTable} ضرب ${m} برابر ${prod}۔`,
+            roman: `${selectedTable} zarb ${m} barabar ${prod}.`
+          },
           { mood: 'Singing' }
         );
       });
     });
 
-    stage.querySelector('#chant-table-btn').addEventListener('click', () => {
-      const hiLines = Array.from({ length: 12 }, (_, idx) => {
-        const m = idx + 1;
-        return `${HI_NUM[selectedTable]} ${HI_MULT[m]} ${selectedTable * m}`;
-      }).join(', ');
+    function buildTableSpeech() {
       const enLines = Array.from({ length: 12 }, (_, idx) => {
         const m = idx + 1;
         return `${selectedTable} times ${m} is ${selectedTable * m}`;
-      }).join(', ');
-      window.GanitVoice?.speak(hiLines, enLines, { mood: 'Singing' });
+      }).join('. ');
+      const urLines = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        return `${selectedTable} ضرب ${m} برابر ${selectedTable * m}`;
+      }).join('۔ ');
+      const romanLines = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        return `${selectedTable} zarb ${m} barabar ${selectedTable * m}`;
+      }).join('. ');
+      return { enLines, urObj: { ur: urLines, roman: romanLines } };
+    }
+
+    stage.querySelector('#chant-table-btn').addEventListener('click', () => {
+      const { enLines, urObj } = buildTableSpeech();
+      window.MathsVoice?.speak(enLines, urObj, { mood: 'Singing' });
+    });
+
+    stage.querySelector('#chant-table-urdu-btn').addEventListener('click', () => {
+      const { enLines, urObj } = buildTableSpeech();
+      window.MathsVoice?.speakUrduNow(enLines, urObj, { mood: 'Singing' });
     });
 
     stage.querySelectorAll('[data-qopt]').forEach((btn) => {
@@ -142,20 +149,26 @@
         quizTarget.answered = true;
         if (picked === quizTarget.ans) {
           streak += 1;
-          window.GanitApp?.addStar(1);
-          window.GanitVoice?.speak(
-            `Wah! Bilkul sahi jawab! ${quizTarget.a} guna ${quizTarget.b} barabar ${quizTarget.ans}.`,
+          window.MathsApp?.addStar(1);
+          window.MathsVoice?.speak(
             `Awesome! ${quizTarget.a} times ${quizTarget.b} equals ${quizTarget.ans}.`,
+            {
+              ur: `بہت خوب! بالکل درست جواب! ${quizTarget.a} ضرب ${quizTarget.b} برابر ${quizTarget.ans}۔`,
+              roman: `Bahut khoob! Bilkul durust jawab! ${quizTarget.a} zarb ${quizTarget.b} barabar ${quizTarget.ans}.`
+            },
             { mood: 'Laughing' }
           );
           if (streak % 5 === 0) {
-            window.GanitApp?.celebrate(`5-in-a-Row Table Streak! You mastered Table of ${selectedTable}!`);
+            window.MathsApp?.celebrate(`5-in-a-Row Table Streak! You mastered Table of ${selectedTable}!`);
           }
         } else {
           streak = 0;
-          window.GanitVoice?.speak(
-            `Koi baat nahi! ${quizTarget.a} guna ${quizTarget.b} barabar ${quizTarget.ans} hota hai.`,
+          window.MathsVoice?.speak(
             `Good try! ${quizTarget.a} times ${quizTarget.b} equals ${quizTarget.ans}.`,
+            {
+              ur: `کوئی بات نہیں! ${quizTarget.a} ضرب ${quizTarget.b} برابر ${quizTarget.ans} ہوتا ہے۔`,
+              roman: `Koi baat nahi! ${quizTarget.a} zarb ${quizTarget.b} barabar ${quizTarget.ans} hota hai.`
+            },
             { mood: 'Hopeful' }
           );
         }

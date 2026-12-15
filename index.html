@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home | Ganit Mitra Class 10 Maths Fun</title>
+  <title>Home | Maths Buddy Class 10 Maths Fun</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -14,12 +14,12 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <button type="button" class="brand-btn" data-view="home" aria-label="Ganit Mitra Home">
+      <button type="button" class="brand-btn" data-view="home" aria-label="Maths Buddy Home">
         <span class="brand-avatar">
           <img src="assets/animations/walking-orange.svg" alt="">
         </span>
         <span>
-          <span class="brand-title">Ganit Mitra</span>
+          <span class="brand-title">Maths Buddy</span>
           <span class="brand-sub">Class 10 Maths &amp; Basics</span>
         </span>
       </button>
@@ -60,12 +60,12 @@
             Built directly from your uploaded <strong>Class 10 Maths Part I &amp; Part II</strong> textbooks—with
             <strong>step-by-step animated concepts</strong> for every chapter, basic maths,
             <strong>Multiply &amp; Divide</strong> labs, <strong>Tables 2 to 12</strong>, a <strong>Smart Calculator</strong>,
-            and a friendly <strong>Hindi Voice Teacher</strong>!
+            and a friendly <strong>Voice Tutor</strong>!
           </p>
-          <div class="hero-hindi-banner">
-            <span><strong>Ganit Mitra Voice Tutor:</strong> Click any chapter or concept to watch step-by-step animations and hear clear explanations!</span>
+          <div class="hero-voice-banner">
+            <span><strong>Maths Buddy Voice Tutor:</strong> Click any chapter or concept to watch step-by-step animations and hear clear explanations!</span>
             <button type="button" id="hero-speak-welcome" class="btn btn-secondary btn-sm">
-              Listen in Hindi Voice
+              Listen Aloud
             </button>
           </div>
           <div class="hero-actions">
@@ -116,7 +116,7 @@
         <article class="clay-card interactive tint-amber">
           <span class="pill-tag pill-amber">Step 3</span>
           <h3 style="margin-top:8px;">Tables 2 to 12 &amp; Quiz</h3>
-          <p>Click any row or chant the entire table aloud in Hindi voice! Practice with a 10-question quiz &amp; earn stars.</p>
+          <p>Click any row or chant the entire table aloud! Practice with interactive quizzes &amp; earn stars.</p>
           <button type="button" class="btn btn-secondary btn-sm" data-view="tables">Open Tables 2–12</button>
         </article>
 
@@ -130,7 +130,7 @@
         <article class="clay-card interactive tint-blue">
           <span class="pill-tag pill-blue">Tool</span>
           <h3 style="margin-top:8px;">Voice Smart Calculator</h3>
-          <p>Calculate +, −, ×, ÷, √, x², x³, π, sin, cos, tan in degrees—and hear the answer spoken aloud in Hindi voice!</p>
+          <p>Calculate +, −, ×, ÷, √, x², x³, π, sin, cos, tan in degrees—and hear the answer spoken aloud!</p>
           <button type="button" class="btn btn-primary btn-sm" data-view="calculator">Open Calculator</button>
         </article>
 
@@ -152,7 +152,7 @@
       <div class="section-head">
         <div>
           <h2>All Basic Maths Concepts</h2>
-          <p style="margin:0;color:var(--color-muted-fg);">Master the building blocks before tackling Class 10! Click "Listen in Hindi Voice" on any card.</p>
+          <p style="margin:0;color:var(--color-muted-fg);">Master the building blocks before tackling Class 10! Click "Listen Aloud" on any card.</p>
         </div>
       </div>
       <div id="basics-grid" class="basics-grid"></div>
@@ -180,7 +180,7 @@
       <div class="section-head">
         <div>
           <h2>Multiplication Tables 2 to 12</h2>
-          <p style="margin:0;color:var(--color-muted-fg);">Tap any row to hear it, chant the whole table in Hindi voice, or take a speed quiz!</p>
+          <p style="margin:0;color:var(--color-muted-fg);">Tap any row to hear it, chant the whole table aloud, or take a speed quiz!</p>
         </div>
       </div>
       <div id="tables-stage" class="clay-card tint-blue"></div>
@@ -216,14 +216,14 @@
     </section>
   </main>
 
-  <!-- ==================== HINDI VOICE TUTOR BAR ==================== -->
-  <aside class="voice-dock" aria-label="Hindi Voice Tutor Ganit Mitra">
+  <!-- ==================== VOICE TUTOR BAR ==================== -->
+  <aside class="voice-dock" aria-label="Voice Tutor Maths Buddy">
     <div class="voice-dock-top">
       <div class="voice-avatar-wrap">
         <div id="voice-lottie-box" class="lottie-avatar" aria-hidden="true"></div>
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="font-family:var(--font-heading);font-size:1rem;">Ganit Mitra (Hindi Voice Tutor)</strong>
+            <strong style="font-family:var(--font-heading);font-size:1rem;">Maths Buddy (Voice Tutor)</strong>
             <span id="voice-status-badge" class="pill-tag pill-green" style="font-size:0.72rem;padding:2px 8px;">Ready</span>
           </div>
           <div id="voice-caption" class="voice-caption" aria-live="polite"></div>
@@ -240,7 +240,8 @@
           <option value="0.95" selected>0.95x Normal</option>
           <option value="1.15">1.15x Fast</option>
         </select>
-        <button type="button" id="voice-lang-toggle" class="btn btn-secondary btn-sm">Voice: Hinglish (Hindi Voice)</button>
+        <button type="button" id="voice-lang-toggle" class="btn btn-secondary btn-sm">Voice: English</button>
+        <button type="button" id="voice-translate-urdu" class="btn btn-soft btn-sm">Translate Voice to Urdu</button>
         <button type="button" id="voice-drawer-toggle" class="btn btn-accent btn-sm" aria-expanded="false" aria-controls="voice-drawer">Ask Tutor</button>
       </div>
     </div>
@@ -255,13 +256,13 @@
       </div>
 
       <div>
-        <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Tap a quick question to hear it explained in Hindi voice:</div>
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Tap a quick question to hear it explained aloud:</div>
         <div id="voice-doubt-chips" class="doubt-chips"></div>
       </div>
 
       <form id="voice-custom-form" style="display:flex;gap:8px;flex-wrap:wrap;">
         <label for="voice-custom-input" class="visually-hidden">Type text to read aloud</label>
-        <input id="voice-custom-input" class="clay-input" type="text" placeholder="Type anything in Hinglish or English to hear it read aloud..." style="flex:1;min-width:200px;">
+        <input id="voice-custom-input" class="clay-input" type="text" placeholder="Type anything in English to hear it read aloud..." style="flex:1;min-width:200px;">
         <button type="submit" class="btn btn-primary btn-sm">Read Aloud</button>
       </form>
     </div>
@@ -270,7 +271,7 @@
   <!-- ==================== CELEBRATION DIALOG (LAZY-LOADS CAT-LAUGHING.SVG) ==================== -->
   <dialog id="celebration-dialog" class="clay-dialog" aria-labelledby="celebration-title">
     <div class="dialog-head">
-      <h2 id="celebration-title" style="margin:0;color:var(--color-primary);">Shabash! Great Job!</h2>
+      <h2 id="celebration-title" style="margin:0;color:var(--color-primary);">Awesome! Great Job!</h2>
       <button type="button" id="celebration-close" class="btn btn-soft btn-sm" aria-label="Close celebration">Close</button>
     </div>
     <img id="celebration-cat-img" class="celebration-img" data-src="assets/animations/cat-laughing.svg" alt="Laughing cat celebrating your score">
@@ -306,7 +307,7 @@
       </div>
     </div>
     <p style="margin-top:12px;font-weight:700;text-align:center;color:var(--color-muted-fg);">
-      Plus <strong>Moods.json</strong> powers our live Hindi Voice Tutor avatar at the bottom of the screen!
+      Plus <strong>Moods.json</strong> powers our live Voice Tutor avatar at the bottom of the screen!
     </p>
   </dialog>
 

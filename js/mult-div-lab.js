@@ -1,7 +1,6 @@
 /**
  * How Multiplication & Division Work — Visual Interactive Lab
- * Multiplication: Arrays (Grid), Equal Groups (Boxes), Number-Line Hops (with run-cycle.svg)
- * Division: Fair Sharing into Bowls + Repeated Subtraction Steps + Quotient/Remainder check
+ * 100% English UI + Optional Urdu Voice Translation
  */
 (function () {
   let activeMode = 'multiply';
@@ -33,7 +32,7 @@
       visualHtml = `
         <div class="array-grid" style="grid-template-columns: repeat(${multB}, 36px);" aria-label="${multA} rows of ${multB} oranges">
           ${Array.from({ length: product }, (_, i) => `
-            <div class="array-dot" title="Dot ${i + 1}">${Math.floor(i / multB) + 1}×${(i % multB) + 1}</div>
+            <div class="array-dot" title="Tile ${i + 1}">${Math.floor(i / multB) + 1}×${(i % multB) + 1}</div>
           `).join('')}
         </div>
         <p style="font-weight:800;margin:8px 0 0;color:#475569;">${multA} rows × ${multB} columns = ${product} total tiles!</p>
@@ -100,7 +99,8 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
-            <button type="button" class="btn btn-accent" id="mult-speak-btn">Explain in Hindi Voice</button>
+            <button type="button" class="btn btn-accent" id="mult-speak-btn">Listen Aloud</button>
+            <button type="button" class="btn btn-soft btn-sm" id="mult-urdu-btn">Urdu Voice</button>
             <button type="button" class="btn btn-secondary btn-sm" id="mult-swap-btn">Swap (${multB} × ${multA})</button>
           </div>
         </div>
@@ -114,6 +114,12 @@
         <strong>Order Magic (Commutative Law):</strong> Whether you build ${multA} rows of ${multB} OR ${multB} rows of ${multA}, the total answer is ALWAYS <strong>${product}</strong>! Try clicking Swap above!
       </div>
     `;
+
+    const multEn = `Multiplication means adding equal groups. ${multA} times ${multB} means ${multA} groups of ${multB}, making ${product}.`;
+    const multUr = {
+      ur: `ضرب کا مطلب ہے برابر گروہوں کو جمع کرنا۔ ${multA} ضرب ${multB} یعنی ${multB} کو ${multA} بار جمع کریں تو کل ${product} حاصل ہوتا ہے۔`,
+      roman: `Zarb ka matlab hai barabar groups ko jama karna. ${multA} zarb ${multB} yani ${multB} ko ${multA} baar jama karein toh kul ${product} milta hai.`
+    };
 
     stage.querySelector('#mult-a').addEventListener('input', (e) => {
       multA = Number(e.target.value);
@@ -134,18 +140,20 @@
       multA = multB;
       multB = tmp;
       render();
-      window.GanitVoice?.speak(
-        `Jadoo dekho! ${multA} guna ${multB} bhi ${multA * multB} hota hai, aur ${multB} guna ${multA} bhi ${multA * multB} hi hota hai!`,
+      window.MathsVoice?.speak(
         `Order magic! ${multA} times ${multB} equals ${multA * multB}, the exact same as ${multB} times ${multA}!`,
+        {
+          ur: `ترتیب کا جادو! ${multA} ضرب ${multB} بھی ${multA * multB} ہے اور ${multB} ضرب ${multA} بھی ${multA * multB} ہے۔`,
+          roman: `Tarteeb ka jadoo! ${multA} zarb ${multB} bhi ${multA * multB} hai aur ${multB} zarb ${multA} bhi ${multA * multB} hai.`
+        },
         { mood: 'Hopeful' }
       );
     });
     stage.querySelector('#mult-speak-btn').addEventListener('click', () => {
-      window.GanitVoice?.speak(
-        `Guna ka matlab hai baar-baar barabar jodna. ${multA} guna ${multB} matlab ${multB} ko ${multA} baar jodo, toh total milega ${product}.`,
-        `Multiplication means adding equal groups. ${multA} times ${multB} means ${multA} groups of ${multB}, making ${product}.`,
-        { mood: 'Laughing' }
-      );
+      window.MathsVoice?.speak(multEn, multUr, { mood: 'Laughing' });
+    });
+    stage.querySelector('#mult-urdu-btn').addEventListener('click', () => {
+      window.MathsVoice?.speakUrduNow(multEn, multUr, { mood: 'Laughing' });
     });
   }
 
@@ -170,13 +178,13 @@
       <div class="grid-2" style="align-items:start;">
         <div>
           <h3 style="margin-top:0;">Division = Fair Sharing &amp; Repeated Subtraction!</h3>
-          <p>Share <strong>${divTotal}</strong> laddoos fairly among <strong>${divGroups}</strong> friends. Everyone MUST get the exact same amount!</p>
+          <p>Share <strong>${divTotal}</strong> cookies fairly among <strong>${divGroups}</strong> friends. Everyone MUST get the exact same amount!</p>
           <div class="formula-box">
             ${divTotal} ÷ ${divGroups} -> Quotient (Each gets) = <span style="color:var(--color-primary);">${quotient}</span> | Remainder (Leftover) = <span style="color:var(--color-secondary);">${remainder}</span>
           </div>
 
           <div class="slider-row" style="margin-top:14px;">
-            <label for="div-total">Total Laddoos (Dividend): <strong>${divTotal}</strong></label>
+            <label for="div-total">Total Cookies (Dividend): <strong>${divTotal}</strong></label>
             <input id="div-total" type="range" min="4" max="24" value="${divTotal}">
           </div>
           <div class="slider-row">
@@ -188,7 +196,8 @@
             <button type="button" class="btn btn-primary btn-sm" id="div-step-btn">Deal 1 Round to All Friends</button>
             <button type="button" class="btn btn-secondary btn-sm" id="div-all-btn">Share All at Once</button>
             <button type="button" class="btn btn-soft btn-sm" id="div-reset-btn">Reset Bowls</button>
-            <button type="button" class="btn btn-accent btn-sm" id="div-speak-btn">Explain in Hindi Voice</button>
+            <button type="button" class="btn btn-accent btn-sm" id="div-speak-btn">Listen Aloud</button>
+            <button type="button" class="btn btn-soft btn-sm" id="div-urdu-btn">Urdu Voice</button>
           </div>
 
           <div style="margin-top:12px;background:#fff;border-radius:14px;padding:10px 12px;border:2px solid #E2E8F0;">
@@ -205,10 +214,10 @@
         <div class="lab-stage" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;padding:10px 14px;border-radius:14px;border:2px dashed #CBD5E1;margin-bottom:10px;">
             <div>
-              <strong>Laddoos still on plate:</strong> <span style="color:var(--color-secondary);font-weight:800;font-size:1.1rem;">${stillWaiting}</span>
+              <strong>Cookies still on plate:</strong> <span style="color:var(--color-secondary);font-weight:800;font-size:1.1rem;">${stillWaiting}</span>
               ${divStep >= quotient && remainder > 0 ? `<div style="font-size:0.78rem;color:#B45309;font-weight:700;">These ${remainder} cannot be shared equally without cutting, so Remainder = ${remainder}!</div>` : ''}
             </div>
-            <img src="assets/animations/run-cycle.svg" alt="Helper handing out sweets" style="width:44px;height:44px;">
+            <img src="assets/animations/run-cycle.svg" alt="Helper handing out cookies" style="width:44px;height:44px;">
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
             ${Array.from({ length: divGroups }, (_, b) => `
@@ -223,6 +232,12 @@
         </div>
       </div>
     `;
+
+    const divEn = `Division means fair sharing! ${divTotal} divided by ${divGroups} gives ${quotient} to each friend, with a remainder of ${remainder}.`;
+    const divUr = {
+      ur: `تقسیم کا مطلب ہے برابر برابر بانٹنا! ${divTotal} بسکٹ ${divGroups} دوستوں میں بانٹیں تو ہر دوست کو ${quotient} ملیں گے اور باقی ${remainder} بچے گا۔`,
+      roman: `Taqseem ka matlab hai barabar baantna! ${divTotal} cookies ${divGroups} doston mein baantein toh har dost ko ${quotient} milenge aur baqi ${remainder} bachega.`
+    };
 
     stage.querySelector('#div-total').addEventListener('input', (e) => {
       divTotal = Number(e.target.value);
@@ -249,11 +264,10 @@
       render();
     });
     stage.querySelector('#div-speak-btn').addEventListener('click', () => {
-      window.GanitVoice?.speak(
-        `Bhaag matlab barabar-barabar baantna! ${divTotal} laddoo ${divGroups} doston mein baante, toh har dost ko mile ${quotient}, aur ${remainder} bache.`,
-        `Division means fair sharing! ${divTotal} divided by ${divGroups} gives ${quotient} to each friend, with a remainder of ${remainder}.`,
-        { mood: 'Singing' }
-      );
+      window.MathsVoice?.speak(divEn, divUr, { mood: 'Singing' });
+    });
+    stage.querySelector('#div-urdu-btn').addEventListener('click', () => {
+      window.MathsVoice?.speakUrduNow(divEn, divUr, { mood: 'Singing' });
     });
   }
 

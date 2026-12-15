@@ -1,5 +1,5 @@
 /**
- * Ganit Mitra — Step-by-Step Animated SVG Concept Theater Engine
+ * Maths Buddy — Step-by-Step Animated SVG Concept Theater Engine
  * Renders distinct, step-reactive animated SVGs (viewBox="0 0 520 260")
  * for EVERY single concept (42 concepts x 4 steps = 168 visual frames) across Class 10 Chapters 1-14.
  */

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Hindi Voice Agent ("गणित मित्र / Ganit Mitra") + Moods.json Lottie Controller
+   Hindi Voice Tutor ("Ganit Mitra") + Moods.json Lottie Controller
+   All on-screen captions & scripts use English letters (Hinglish / English)
    ========================================================================== */
 (function () {
   const MOOD_FRAMES = {
@@ -13,33 +14,33 @@
 
   const DOUBT_ANSWERS = [
     {
-      label: 'गुणा कैसे काम करता है? (Multiply)',
-      hi: 'गुणा का मतलब है एक ही संख्या को बार-बार जोड़ना! जैसे तीन गुणा चार का मतलब है चार को तीन बार जोड़ना, यानी चार जमा चार जमा चार बराबर बारह।',
+      label: 'How does Multiply work?',
+      hi: 'Multiplication ka matlab hota hai ek hi number ko baar-baar add karna! Jaise 3 times 4 ka matlab hai 4 ko 3 baar add karna: 4 plus 4 plus 4 equals 12!',
       en: 'Multiplication is fast repeated addition! 3 times 4 means adding 4 three times: 4 plus 4 plus 4 equals 12.'
     },
     {
-      label: 'भाग कैसे काम करता है? (Divide)',
-      hi: 'भाग का मतलब है चीज़ों को बराबर-बराबर बाँटना! जैसे बारह टॉफ़ी को तीन दोस्तों में बाँटें, तो हर दोस्त को चार टॉफ़ी मिलेंगी। जो बच जाए वह शेषफल होता है।',
+      label: 'How does Divide work?',
+      hi: 'Division ka matlab hai cheezon ko barabar-barabar baantna! Jaise 12 laddoo 3 doston mein baantein, toh har dost ko 4 laddoo milenge aur 0 bachega.',
       en: 'Division means fair sharing! Sharing 12 sweets equally among 3 friends gives 4 sweets each, with 0 remainder.'
     },
     {
       label: 'Pythagoras Trick',
-      hi: 'पाइथागोरस प्रमेय सिर्फ समकोण त्रिभुज में लगता है: कर्ण का वर्ग बराबर आधार का वर्ग जमा लंब का वर्ग। जैसे तीन, चार और पाँच की भुजाएँ!',
+      hi: 'Pythagoras Theorem sirf right-angled triangle mein lagta hai: Hypotenuse square equals Base square plus Perpendicular square! Jaise 3, 4 aur 5!',
       en: 'Pythagoras Theorem works on right triangles: Hypotenuse squared equals Base squared plus Perpendicular squared, like 3, 4, 5!'
     },
     {
-      label: 'Trigonometry 0°–90° Trick',
-      hi: 'साइन के मान याद करने की मज़ेदार ट्रिक है: शून्य, एक, दो, तीन, चार लिखो, सबको चार से भाग दो और वर्गमूल लो! इससे शून्य, आधा, एक बटा रूट दो, रूट तीन बटा दो और एक मिल जाता है।',
+      label: 'Trigonometry 0 to 90 Trick',
+      hi: 'Sin ke values yaad karne ki easy trick: 0, 1, 2, 3, 4 likho, sabko 4 se divide karo aur square root lo! Bas 0, 1/2, 1/root 2, root 3/2 aur 1 mil gaya!',
       en: 'Easy Trigonometry trick for sine: take 0, 1, 2, 3, 4, divide each by 4 and take square root! You get 0, 1/2, 1/root 2, root 3/2, and 1.'
     },
     {
       label: 'Quadratic Formula',
-      hi: 'श्रीधराचार्य का द्विघात सूत्र है: एक्स बराबर माइनस बी, प्लस या माइनस वर्गमूल बी स्क्वायर माइनस चार ए सी, पूरे के बटे दो ए।',
+      hi: 'Sridharacharya ka Quadratic Formula hai: x equals minus b, plus or minus square root of b square minus 4ac, whole divided by 2a!',
       en: 'The Quadratic Formula by Sridharacharya is: x equals minus b, plus or minus square root of b squared minus 4ac, all divided by 2a.'
     },
     {
       label: 'Probability Rule',
-      hi: 'प्रायिकता का मान हमेशा शून्य और एक के बीच होता है। असंभव घटना की प्रायिकता शून्य और निश्चित घटना की प्रायिकता एक होती है।',
+      hi: 'Probability hamesha 0 aur 1 ke beech hoti hai. Impossible event ki probability 0 hoti hai, aur sure event ki probability 1 hoti hai!',
       en: 'Probability is always between 0 and 1. An impossible event has probability 0, and a sure event has probability 1.'
     }
   ];
@@ -48,15 +49,17 @@
     voices: [],
     selectedVoiceURI: '',
     rate: 0.95,
-    langMode: 'hi', // 'hi' | 'en'
+    langMode: 'hi', // 'hi' (Hinglish with hi-IN voice) | 'en' (Simple English)
     isSpeaking: false,
     isPaused: false,
     queue: [],
     queueIndex: 0,
-    lastHi: 'नमस्ते बच्चों! मैं गणित मित्र हूँ। किसी भी पाठ या सवाल पर क्लिक करें और हिंदी में समझें!',
-    lastEn: 'Hello! I am Ganit Mitra. Click Listen on any topic to hear a friendly explanation!',
+    lastHi: 'Namaste! Main Ganit Mitra hoon. Kisi bhi chapter ya concept par click karein aur animation ke saath aasani se samjhein!',
+    lastEn: 'Hello! I am Ganit Mitra. Click any chapter or concept to watch step-by-step animations and hear clear explanations!',
     lottieAnim: null,
-    currentMood: 'Hopeful'
+    currentMood: 'Hopeful',
+    fallbackTimer: null,
+    speechSession: 0
   };
 
   function el(id) {
@@ -102,7 +105,7 @@
       try {
         state.lottieAnim.playSegments(range, true);
       } catch (_err) {
-        // Ignore if animation not yet ready
+        // Ignore if not loaded yet
       }
     }
   }
@@ -173,14 +176,14 @@
     if (hint) {
       const hasHindi = sorted.some(v => /^hi/i.test(v.lang) || /hindi/i.test(v.name));
       hint.textContent = hasHindi
-        ? 'Hindi TTS voice ready! (हिंदी आवाज़ तैयार है)'
-        : 'Hindi voice pack not found on device — showing Hindi captions + reading in best available voice.';
+        ? 'Hindi TTS voice ready!'
+        : 'Hindi voice pack not found on device — reading with best available voice + live captions.';
     }
   }
 
   function splitIntoSentences(text) {
     return String(text || '')
-      .split(/(?<=[।.!?])\s+/)
+      .split(/(?<=[.!?])\s+/)
       .map(s => s.trim())
       .filter(Boolean);
   }
@@ -215,6 +218,11 @@
   }
 
   function stop() {
+    state.speechSession += 1;
+    if (state.fallbackTimer) {
+      clearTimeout(state.fallbackTimer);
+      state.fallbackTimer = null;
+    }
     state.queue = [];
     state.queueIndex = 0;
     state.isSpeaking = false;
@@ -226,10 +234,15 @@
     updateUIState();
   }
 
-  function speakNextChunk(onComplete) {
+  function speakNextChunk(sessionId, onComplete) {
+    if (sessionId !== state.speechSession) return;
+
     if (!('speechSynthesis' in window)) {
       state.isSpeaking = false;
       updateUIState();
+      if (typeof onComplete === 'function') {
+        state.fallbackTimer = setTimeout(onComplete, 3200);
+      }
       return;
     }
 
@@ -252,19 +265,28 @@
       utter.lang = state.langMode === 'hi' ? 'hi-IN' : 'en-IN';
     }
     utter.rate = state.rate;
-    utter.pitch = 1.05;
+    utter.pitch = 1.04;
 
-    utter.onend = () => {
+    let finished = false;
+    const advance = () => {
+      if (finished || sessionId !== state.speechSession) return;
+      finished = true;
       if (!state.isSpeaking) return;
       state.queueIndex += 1;
-      speakNextChunk(onComplete);
+      speakNextChunk(sessionId, onComplete);
     };
 
+    utter.onend = advance;
     utter.onerror = () => {
+      if (finished || sessionId !== state.speechSession) return;
+      finished = true;
       state.isSpeaking = false;
       state.isPaused = false;
       setMood('Hopeful');
       updateUIState();
+      if (typeof onComplete === 'function') {
+        state.fallbackTimer = setTimeout(onComplete, 2600);
+      }
     };
 
     window.speechSynthesis.speak(utter);
@@ -280,10 +302,14 @@
     const mood = options.mood || 'Singing';
 
     stop();
+    const mySession = state.speechSession;
     setMood(mood);
 
     if (!('speechSynthesis' in window)) {
       updateUIState();
+      if (typeof options.onEnd === 'function') {
+        state.fallbackTimer = setTimeout(options.onEnd, 3200);
+      }
       return;
     }
 
@@ -292,7 +318,7 @@
     state.isSpeaking = true;
     state.isPaused = false;
     updateUIState();
-    speakNextChunk(options.onEnd);
+    speakNextChunk(mySession, options.onEnd);
   }
 
   function togglePlayPause() {
@@ -341,7 +367,7 @@
 
     langToggle?.addEventListener('click', () => {
       state.langMode = state.langMode === 'hi' ? 'en' : 'hi';
-      langToggle.textContent = state.langMode === 'hi' ? 'Mode: हिन्दी (Hindi)' : 'Mode: Simple English';
+      langToggle.textContent = state.langMode === 'hi' ? 'Voice: Hinglish (Hindi Voice)' : 'Voice: Simple English';
       state.selectedVoiceURI = '';
       populateVoices();
       updateUIState();

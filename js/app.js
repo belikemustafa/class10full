@@ -1,16 +1,25 @@
 /* ==========================================================================
-   Ganit Mitra — Main Application Controller & SPA Views
+   Ganit Mitra — Main Application Controller & Chapter Concept Studio
+   Zero Devanagari letters anywhere — English UI + Hindi Voice (hi-IN) Hinglish
    ========================================================================== */
 (function () {
-  const STORAGE_KEY = 'ganit_mitra_progress_v1';
+  const STORAGE_KEY = 'ganit_mitra_progress_v2';
 
   const state = {
     activeView: 'home', // 'home' | 'basics' | 'multdiv' | 'tables' | 'chapters' | 'calculator'
+    studioOpen: false,
     activeChapterId: 1,
+    activeConceptIdx: 0,
+    activeStepIdx: 0,
+    activeStudioTab: 'concepts', // 'concepts' | 'playground' | 'formulas' | 'quiz'
     chapterFilter: 'all',
     stars: 0,
     completedChapters: [],
-    laughingCatLoaded: false
+    completedBasics: [],
+    quizAnswers: {},
+    playToken: 0,
+    isAutoPlaying: false,
+    autoPlayTimer: null
   };
 
   function loadProgress() {
@@ -20,6 +29,7 @@
       const parsed = JSON.parse(raw);
       if (typeof parsed.stars === 'number') state.stars = parsed.stars;
       if (Array.isArray(parsed.completedChapters)) state.completedChapters = parsed.completedChapters;
+      if (Array.isArray(parsed.completedBasics)) state.completedBasics = parsed.completedBasics;
     } catch (_e) {
       // Ignore storage errors
     }
@@ -29,13 +39,24 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         stars: state.stars,
-        completedChapters: state.completedChapters
+        completedChapters: state.completedChapters,
+        completedBasics: state.completedBasics
       }));
     } catch (_e) {
       // Ignore storage errors
     }
     const badge = document.getElementById('star-count');
     if (badge) badge.textContent = String(state.stars);
+  }
+
+  function stopAutoPlay() {
+    state.playToken += 1;
+    state.isAutoPlaying = false;
+    if (state.autoPlayTimer) {
+      clearTimeout(state.autoPlayTimer);
+      state.autoPlayTimer = null;
+    }
+    window.GanitVoice?.stop();
   }
 
   function showToast(msg) {
@@ -67,6 +88,15 @@
     }
   }
 
+  function celebrate(msg) {
+    openCelebration('Shabash! Great Job!', msg);
+  }
+
+  function addStar(count = 1) {
+    state.stars += count;
+    saveProgress();
+  }
+
   function addStars(count, reason) {
     state.stars += count;
     saveProgress();
@@ -76,9 +106,10 @@
   function switchView(viewName, updateHash = true) {
     const valid = ['home', 'basics', 'multdiv', 'tables', 'chapters', 'calculator'];
     if (!valid.includes(viewName)) viewName = 'home';
+    if (state.isAutoPlaying) stopAutoPlay();
     state.activeView = viewName;
 
-    document.querySelectorAll('.nav-tab[data-view]').forEach(tab => {
+    document.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
       const selected = tab.dataset.view === viewName;
       tab.setAttribute('aria-selected', String(selected));
       tab.toggleAttribute('focusgroupstart', selected);
@@ -87,7 +118,7 @@
       }
     });
 
-    document.querySelectorAll('.view-panel').forEach(panel => {
+    document.querySelectorAll('.view-panel').forEach((panel) => {
       panel.hidden = panel.id !== `panel-${viewName}`;
     });
 
@@ -98,401 +129,617 @@
     const titles = {
       home: 'Home | Ganit Mitra Class 10 Maths Fun',
       basics: 'Basic Maths | Ganit Mitra',
-      multdiv: 'Multiply & Divide Lab | Ganit Mitra',
-      tables: 'Tables 2 to 12 | Ganit Mitra',
-      chapters: 'Class 10 Chapters | Ganit Mitra',
+      multdiv: 'How Multiply & Divide Work | Ganit Mitra',
+      tables: '2 to 12 Tables | Ganit Mitra',
+      chapters: 'Class 10 Chapters Concept Studio | Ganit Mitra',
       calculator: 'Smart Calculator | Ganit Mitra'
     };
     document.title = titles[viewName] || titles.home;
   }
 
-  /* Render All 8 Basic Maths Cards + Micro-demos */
+  /* ========================================================================
+     BASICS SECTION
+     ======================================================================== */
   function renderBasics() {
     const host = document.getElementById('basics-grid');
-    if (!host || !window.BASICS_DATA) return;
+    if (!host || !Array.isArray(window.BASICS_DATA)) return;
 
-    host.innerHTML = window.BASICS_DATA.map((item, idx) => `
-      <article class="clay-card interactive ${item.tint}">
-        <div class="basic-card-head">
-          <div>
-            <span class="pill-tag pill-blue">${item.badge}</span>
-            <h3 style="margin-top:8px;">${item.title}</h3>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-speak-basic="${idx}">
-            हिंदी में सुनो
-          </button>
-        </div>
-        <p>${item.en}</p>
-        <div class="hindi-box" lang="hi"><strong>हिंदी में:</strong> ${item.hi}</div>
-        <div class="example-box"><strong>Example:</strong> ${item.example}</div>
-        <div class="micro-demo" id="basic-demo-${item.id}"></div>
-        <div style="margin-top:12px;">
-          <p style="font-weight:800;margin-bottom:6px;">Quick Check: ${item.quiz.question}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;" data-basic-quiz="${idx}">
-            ${item.quiz.options.map((opt, oIdx) => `
-              <button type="button" class="btn btn-soft btn-sm" data-b-opt="${oIdx}">${opt}</button>
-            `).join('')}
-          </div>
-          <div class="basic-quiz-fb" id="basic-fb-${idx}" style="margin-top:6px;font-weight:800;" aria-live="polite"></div>
-        </div>
-      </article>
-    `).join('');
+    host.innerHTML = '';
+    window.BASICS_DATA.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = `clay-card ${item.tint || 'tint-blue'}`;
 
-    host.querySelectorAll('[data-speak-basic]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const item = window.BASICS_DATA[Number(btn.dataset.speakBasic)];
-        window.GanitVoice?.speak(`${item.title}। ${item.hi}`, `${item.title}. ${item.en}`, { mood: 'Singing' });
+      const head = document.createElement('div');
+      head.className = 'card-head';
+      head.innerHTML = `
+        <span class="pill-tag">${item.badge}</span>
+        <h3>${item.title}</h3>
+      `;
+
+      const enP = document.createElement('p');
+      enP.textContent = item.en;
+
+      const exBox = document.createElement('div');
+      exBox.className = 'formula-box';
+      exBox.textContent = item.example;
+
+      const tipBox = document.createElement('div');
+      tipBox.className = 'tip-box';
+      tipBox.innerHTML = `<strong>Easy Kid Tip:</strong> ${item.easyTip}`;
+
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'btn btn-accent btn-sm';
+      speakBtn.style.marginTop = '12px';
+      speakBtn.textContent = 'Listen in Hindi Voice';
+      speakBtn.addEventListener('click', () => {
+        window.GanitVoice?.speak(item.hi, item.en, { mood: 'Singing' });
       });
-    });
 
-    host.querySelectorAll('[data-basic-quiz]').forEach(group => {
-      const idx = Number(group.dataset.basicQuiz);
-      const item = window.BASICS_DATA[idx];
-      const fb = host.querySelector(`#basic-fb-${idx}`);
-      group.querySelectorAll('[data-b-opt]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const chosen = Number(btn.dataset.bOpt);
-          if (chosen === item.quiz.answer) {
-            btn.className = 'btn btn-success btn-sm';
-            fb.textContent = `Correct! ${item.quiz.explain}`;
-            state.stars += 1;
-            saveProgress();
-            window.GanitVoice?.speak(`बहुत बढ़िया! सही उत्तर!`, `Correct! ${item.quiz.explain}`, { mood: 'Laughing' });
+      const quizWrap = document.createElement('div');
+      quizWrap.className = 'quiz-card';
+      quizWrap.style.marginTop = '14px';
+      const qTitle = document.createElement('div');
+      qTitle.style.fontWeight = '800';
+      qTitle.style.marginBottom = '8px';
+      qTitle.textContent = `Quick Check: ${item.quiz.question}`;
+      quizWrap.appendChild(qTitle);
+
+      const optsRow = document.createElement('div');
+      optsRow.className = 'quiz-options';
+      const fb = document.createElement('div');
+      fb.className = 'quiz-feedback';
+      fb.style.marginTop = '8px';
+      fb.style.fontWeight = '700';
+
+      item.quiz.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          optsRow.querySelectorAll('.quiz-opt').forEach((btn) => {
+            btn.disabled = true;
+            if (btn.textContent === item.quiz.answer) btn.classList.add('is-correct');
+          });
+          if (opt === item.quiz.answer) {
+            b.classList.add('is-correct');
+            fb.textContent = `Shabash! ${item.quiz.explain}`;
+            fb.style.color = '#15803D';
+            if (!state.completedBasics.includes(item.id)) {
+              state.completedBasics.push(item.id);
+              addStar(1);
+            }
+            window.GanitVoice?.speak(
+              `Wah! Bilkul sahi jawab! ${item.quiz.explain}`,
+              `Awesome! Correct answer! ${item.quiz.explain}`,
+              { mood: 'Laughing' }
+            );
           } else {
-            btn.className = 'btn btn-accent btn-sm';
-            fb.textContent = `Try again! Hint: ${item.quiz.explain}`;
-            window.GanitVoice?.setMood('Shocked');
+            b.classList.add('is-wrong');
+            fb.textContent = `Good try! Correct answer: ${item.quiz.answer} — ${item.quiz.explain}`;
+            fb.style.color = '#B91C1C';
+            window.GanitVoice?.speak(
+              `Koi baat nahi! Sahi jawab ${item.quiz.answer} hai. ${item.quiz.explain}`,
+              `Good try! The answer is ${item.quiz.answer}. ${item.quiz.explain}`,
+              { mood: 'Hopeful' }
+            );
           }
         });
+        optsRow.appendChild(b);
       });
-    });
 
-    renderBasicMicroDemos();
+      quizWrap.appendChild(optsRow);
+      quizWrap.appendChild(fb);
+
+      card.append(head, enP, exBox, tipBox, speakBtn, quizWrap);
+      host.appendChild(card);
+    });
   }
 
-  function renderBasicMicroDemos() {
-    // 1. Number classify
-    const d1 = document.getElementById('basic-demo-number-family');
-    if (d1) {
-      d1.innerHTML = `
-        <label for="demo-num-inp" style="font-weight:800;font-size:0.86rem;">Test any number:</label>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
-          <input id="demo-num-inp" class="clay-input" type="number" value="7" style="width:90px;">
-          <span id="demo-num-res" style="font-weight:800;font-size:0.9rem;"></span>
-        </div>
-      `;
-      const upd = () => {
-        const v = Number(d1.querySelector('#demo-num-inp').value);
-        const tags = ['Integer'];
-        if (v >= 0) tags.push('Whole');
-        if (v >= 1) tags.push('Natural');
-        if (v > 1 && Number.isInteger(v)) {
-          let prime = true;
-          for (let k = 2; k * k <= v; k++) if (v % k === 0) prime = false;
-          tags.push(prime ? 'Prime' : 'Composite');
-        }
-        d1.querySelector('#demo-num-res').textContent = tags.join(' • ');
-      };
-      d1.querySelector('#demo-num-inp').addEventListener('input', upd);
-      upd();
-    }
-
-    // 2. BODMAS stepper
-    const d2 = document.getElementById('basic-demo-bodmas');
-    if (d2) {
-      d2.innerHTML = `
-        <div style="font-weight:800;font-size:0.88rem;">Live Stepper: 2 + (6 ÷ 2) × 3</div>
-        <button type="button" id="bodmas-step-btn" class="btn btn-primary btn-sm" style="margin-top:6px;">Reveal Next Step</button>
-        <div id="bodmas-step-txt" style="margin-top:6px;font-weight:700;">Step 0: 2 + (6 ÷ 2) × 3</div>
-      `;
-      let step = 0;
-      const steps = [
-        'Step 0: 2 + (6 ÷ 2) × 3',
-        'Step 1 (Brackets): 2 + 3 × 3',
-        'Step 2 (Multiply): 2 + 9',
-        'Step 3 (Add): 11!'
-      ];
-      d2.querySelector('#bodmas-step-btn').addEventListener('click', () => {
-        step = (step + 1) % steps.length;
-        d2.querySelector('#bodmas-step-txt').textContent = steps[step];
-      });
-    }
-
-    // 3. Fraction slider
-    const d3 = document.getElementById('basic-demo-fractions-decimals');
-    if (d3) {
-      d3.innerHTML = `
-        <label for="frac-num" style="font-weight:800;font-size:0.88rem;">Slices out of 8: <span id="frac-lbl">3/8 = 0.375</span></label>
-        <input id="frac-num" class="clay-range" type="range" min="1" max="8" value="3" style="width:100%;">
-      `;
-      d3.querySelector('#frac-num').addEventListener('input', (e) => {
-        const v = Number(e.target.value);
-        d3.querySelector('#frac-lbl').textContent = `${v}/8 = ${(v / 8).toFixed(3)} (${((v / 8) * 100).toFixed(1)}%)`;
-      });
-    }
-
-    // 4. Percent slider
-    const d4 = document.getElementById('basic-demo-ratios-percent');
-    if (d4) {
-      d4.innerHTML = `
-        <label for="pct-rng" style="font-weight:800;font-size:0.88rem;">Marks out of 50: <span id="pct-lbl">40/50 = 80%</span></label>
-        <input id="pct-rng" class="clay-range" type="range" min="0" max="50" value="40" style="width:100%;">
-      `;
-      d4.querySelector('#pct-rng').addEventListener('input', (e) => {
-        const v = Number(e.target.value);
-        d4.querySelector('#pct-lbl').textContent = `${v}/50 = ${Math.round((v / 50) * 100)}%`;
-      });
-    }
-
-    // 5. Square tiles
-    const d5 = document.getElementById('basic-demo-squares-roots');
-    if (d5) {
-      d5.innerHTML = `
-        <label for="sq-rng" style="font-weight:800;font-size:0.88rem;">Side n: <span id="sq-lbl">4² = 16 | √16 = 4</span></label>
-        <input id="sq-rng" class="clay-range" type="range" min="1" max="12" value="4" style="width:100%;">
-      `;
-      d5.querySelector('#sq-rng').addEventListener('input', (e) => {
-        const v = Number(e.target.value);
-        d5.querySelector('#sq-lbl').textContent = `${v}² = ${v * v} | √${v * v} = ${v}`;
-      });
-    }
-
-    // 6. Balance scale
-    const d6 = document.getElementById('basic-demo-algebra-starter');
-    if (d6) {
-      d6.innerHTML = `
-        <div style="font-weight:800;font-size:0.88rem;">Solve: x + 5 = 12</div>
-        <button type="button" id="bal-btn" class="btn btn-primary btn-sm" style="margin-top:6px;">Subtract 5 from both sides</button>
-        <div id="bal-txt" style="margin-top:6px;font-weight:700;">x + 5 = 12</div>
-      `;
-      d6.querySelector('#bal-btn').addEventListener('click', () => {
-        d6.querySelector('#bal-txt').textContent = 'x + 5 − 5 = 12 − 5  →  x = 7!';
-      });
-    }
-
-    // 7. Angle slider
-    const d7 = document.getElementById('basic-demo-basic-geometry');
-    if (d7) {
-      d7.innerHTML = `
-        <label for="geo-ang" style="font-weight:800;font-size:0.88rem;">Angle 1 (Angle 2 = 60°): <span id="geo-lbl">50° + 60° + 70° = 180°</span></label>
-        <input id="geo-ang" class="clay-range" type="range" min="10" max="110" value="50" style="width:100%;">
-      `;
-      d7.querySelector('#geo-ang').addEventListener('input', (e) => {
-        const a1 = Number(e.target.value);
-        const a3 = 180 - a1 - 60;
-        d7.querySelector('#geo-lbl').textContent = `${a1}° + 60° + ${a3}° = 180°`;
-      });
-    }
-
-    // 8. Number line jumper
-    const d8 = document.getElementById('basic-demo-integers-line');
-    if (d8) {
-      d8.innerHTML = `
-        <label for="int-rng" style="font-weight:800;font-size:0.88rem;">Elevator Floor: <span id="int-lbl">0 (Ground)</span></label>
-        <input id="int-rng" class="clay-range" type="range" min="-5" max="5" value="0" style="width:100%;">
-      `;
-      d8.querySelector('#int-rng').addEventListener('input', (e) => {
-        const v = Number(e.target.value);
-        d8.querySelector('#int-lbl').textContent = v === 0 ? '0 (Ground)' : v > 0 ? `+${v} (Above)` : `${v} (Below)`;
-      });
-    }
+  /* ========================================================================
+     CLASS 10 CHAPTERS OVERVIEW + DEDICATED CHAPTER CONCEPT STUDIO
+     ======================================================================== */
+  function openChapterStudio(chapterId) {
+    stopAutoPlay();
+    state.activeChapterId = Number(chapterId) || 1;
+    state.activeConceptIdx = 0;
+    state.activeStepIdx = 0;
+    state.activeStudioTab = 'concepts';
+    state.studioOpen = true;
+    renderChapters();
+    document.getElementById('chapter-detail-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /* Render Class 10 Chapters Hub & Detail */
-  function renderChapters() {
-    const grid = document.getElementById('chapters-cards-grid');
-    const detail = document.getElementById('chapter-detail-view');
-    if (!grid || !detail || !window.CHAPTERS_DATA) return;
+  function playLessonFromCurrentStep() {
+    const ch = (window.CHAPTERS_DATA || []).find((c) => c.id === state.activeChapterId);
+    if (!ch || !ch.concepts || !ch.concepts.length) return;
+    const concept = ch.concepts[state.activeConceptIdx] || ch.concepts[0];
+    const steps = concept.steps || [];
+    if (!steps.length) return;
 
-    const filtered = window.CHAPTERS_DATA.filter(ch => {
-      if (state.chapterFilter === 'part1') return ch.part === 'Part I';
-      if (state.chapterFilter === 'part2') return ch.part === 'Part II';
-      return true;
-    });
+    if (state.activeStepIdx >= steps.length - 1) {
+      state.activeStepIdx = 0;
+    }
 
-    grid.innerHTML = filtered.map(ch => {
-      const done = state.completedChapters.includes(ch.id);
-      const active = ch.id === state.activeChapterId;
-      return `
-        <button type="button" class="clay-card interactive chapter-card ${ch.color}" data-open-ch="${ch.id}" style="${active ? 'border-color:var(--color-primary);' : ''}">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-              <span class="pill-tag ${ch.part === 'Part I' ? 'pill-blue' : 'pill-amber'}">${ch.part} • Ch ${ch.id}</span>
-              ${done ? '<span class="pill-tag pill-green">Completed</span>' : ''}
-            </div>
-            <h3 style="margin-bottom:4px;">${ch.title}</h3>
-            <div lang="hi" style="font-weight:800;color:var(--color-primary);font-size:0.92rem;margin-bottom:6px;">${ch.hindiTitle}</div>
-            <p style="font-size:0.88rem;color:var(--color-muted-fg);margin:0;">${ch.tagline}</p>
-          </div>
-          <span style="font-weight:800;color:var(--color-accent);font-size:0.88rem;">Open Interactive Lesson →</span>
-        </button>
-      `;
-    }).join('');
+    stopAutoPlay();
+    const token = ++state.playToken;
+    state.isAutoPlaying = true;
+    renderChapters();
 
-    grid.querySelectorAll('[data-open-ch]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.activeChapterId = Number(btn.dataset.openCh);
+    function speakCurrentAndAdvance() {
+      if (!state.isAutoPlaying || token !== state.playToken) return;
+      const step = steps[state.activeStepIdx];
+      if (!step) {
+        state.isAutoPlaying = false;
         renderChapters();
-        detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+        return;
+      }
 
-    const ch = window.CHAPTERS_DATA.find(c => c.id === state.activeChapterId) || window.CHAPTERS_DATA[0];
-    renderChapterDetail(ch, detail);
-  }
-
-  function renderChapterDetail(ch, detail) {
-    detail.innerHTML = `
-      <div class="clay-card ${ch.color}" style="margin-top:20px;">
-        <div class="section-head">
-          <div>
-            <span class="pill-tag pill-blue">${ch.part} • Chapter ${ch.id}</span>
-            <h2 style="margin-top:8px;">${ch.title} <span lang="hi" style="color:var(--color-primary);">(${ch.hindiTitle})</span></h2>
-          </div>
-          <button type="button" id="ch-speak-btn" class="btn btn-secondary">
-            हिंदी में पाठ समझाओ (Listen in Hindi)
-          </button>
-        </div>
-
-        <div class="chapter-detail-layout">
-          <div style="display:grid;gap:14px;">
-            <div>
-              <h3 style="margin-bottom:6px;">Easy Concept Explanation</h3>
-              <p>${ch.summaryEn}</p>
-              <div class="hindi-box" lang="hi"><strong>हिंदी में समझें:</strong> ${ch.summaryHi}</div>
-            </div>
-
-            <div class="visualizer-box">
-              <h3 style="margin-bottom:10px;">Interactive Textbook Visualizer</h3>
-              <div id="chapter-visualizer-host"></div>
-            </div>
-
-            <div>
-              <h3 style="margin-bottom:8px;">Worked Textbook Examples</h3>
-              ${ch.examples.map(ex => `
-                <details class="clay-card" style="padding:12px;margin-bottom:8px;">
-                  <summary style="font-weight:800;cursor:pointer;">${ex.title}</summary>
-                  <ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:4px;">
-                    ${ex.steps.map(s => `<li>${s}</li>`).join('')}
-                  </ol>
-                </details>
-              `).join('')}
-            </div>
-          </div>
-
-          <div style="display:grid;gap:14px;">
-            <div class="clay-card">
-              <h3 style="margin-bottom:10px;">Key Formulas &amp; Rules</h3>
-              <ul class="formula-list">
-                ${ch.formulas.map(f => `<li class="formula-item">${f}</li>`).join('')}
-              </ul>
-            </div>
-
-            <div class="clay-card tint-pink">
-              <h3 style="margin-bottom:10px;">Chapter ${ch.id} Quick Quiz (3 Questions)</h3>
-              <div id="ch-quiz-host"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    detail.querySelector('#ch-speak-btn')?.addEventListener('click', () => {
-      window.GanitVoice?.speak(
-        `अध्याय ${ch.id}, ${ch.hindiTitle}। ${ch.summaryHi}`,
-        `Chapter ${ch.id}, ${ch.title}. ${ch.summaryEn}`,
-        { mood: 'Singing' }
-      );
-    });
-
-    window.ChapterVisuals?.render(ch.vizType, detail.querySelector('#chapter-visualizer-host'));
-    renderChapterQuiz(ch, detail.querySelector('#ch-quiz-host'));
-  }
-
-  function renderChapterQuiz(ch, host) {
-    if (!host) return;
-    let answeredCount = 0;
-    let score = 0;
-
-    host.innerHTML = ch.quiz.map((item, qIdx) => `
-      <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--color-border);" data-chq="${qIdx}">
-        <p style="font-weight:800;margin-bottom:8px;">Q${qIdx + 1}. ${item.q}</p>
-        ${item.options.map((opt, oIdx) => `
-          <button type="button" class="quiz-option" data-qidx="${qIdx}" data-oidx="${oIdx}">${opt}</button>
-        `).join('')}
-        <div class="chq-fb" id="chq-fb-${qIdx}" style="font-weight:800;font-size:0.9rem;" aria-live="polite"></div>
-      </div>
-    `).join('');
-
-    host.querySelectorAll('.quiz-option').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const qIdx = Number(btn.dataset.qidx);
-        const oIdx = Number(btn.dataset.oidx);
-        const item = ch.quiz[qIdx];
-        const block = host.querySelector(`[data-chq="${qIdx}"]`);
-        const fb = host.querySelector(`#chq-fb-${qIdx}`);
-
-        block.querySelectorAll('.quiz-option').forEach(b => (b.disabled = true));
-        answeredCount += 1;
-
-        if (oIdx === item.a) {
-          btn.classList.add('correct');
-          score += 1;
-          fb.textContent = `Correct! ${item.why}`;
-          window.GanitVoice?.setMood('Laughing');
+      const playNext = () => {
+        if (!state.isAutoPlaying || token !== state.playToken) return;
+        if (state.activeStepIdx < steps.length - 1) {
+          state.autoPlayTimer = setTimeout(() => {
+            if (!state.isAutoPlaying || token !== state.playToken) return;
+            state.activeStepIdx += 1;
+            renderChapters();
+            speakCurrentAndAdvance();
+          }, 550);
         } else {
-          btn.classList.add('wrong');
-          block.querySelectorAll('.quiz-option')[item.a]?.classList.add('correct');
-          fb.textContent = `Answer: ${item.options[item.a]}. ${item.why}`;
-          window.GanitVoice?.setMood('Shocked');
-        }
-
-        if (answeredCount === ch.quiz.length) {
-          if (!state.completedChapters.includes(ch.id)) {
-            state.completedChapters.push(ch.id);
-          }
-          addStars(score + 1, `Chapter ${ch.id} (${ch.title}): ${score}/${ch.quiz.length} correct!`);
+          state.isAutoPlaying = false;
           renderChapters();
         }
-      });
-    });
+      };
+
+      if (window.GanitVoice?.speak) {
+        window.GanitVoice.speak(step.voiceHi, step.voiceEn, {
+          mood: 'Singing',
+          onEnd: playNext
+        });
+      } else {
+        playNext();
+      }
+    }
+
+    speakCurrentAndAdvance();
   }
 
+  function renderStudioConceptsTab(container, ch) {
+    const concepts = ch.concepts || [];
+    if (!concepts.length) {
+      container.innerHTML = '<p>No concepts found for this chapter.</p>';
+      return;
+    }
+    if (state.activeConceptIdx >= concepts.length) state.activeConceptIdx = 0;
+    const concept = concepts[state.activeConceptIdx];
+    const steps = concept.steps || [];
+    if (state.activeStepIdx >= steps.length) state.activeStepIdx = 0;
+    const step = steps[state.activeStepIdx] || { heading: '', text: '', formula: '', voiceHi: '', voiceEn: '' };
+
+    // Concept Playlist Bar
+    const playlist = document.createElement('div');
+    playlist.className = 'concept-playlist';
+    playlist.setAttribute('role', 'list');
+    playlist.setAttribute('aria-label', 'Chapter Concepts Playlist');
+
+    concepts.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `concept-pill-btn ${idx === state.activeConceptIdx ? 'active' : ''}`;
+      btn.innerHTML = `
+        <span class="concept-pill-sec">${c.sec} · Concept ${idx + 1}/${concepts.length}</span>
+        <span class="concept-pill-title">${c.title}</span>
+      `;
+      btn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeConceptIdx = idx;
+        state.activeStepIdx = 0;
+        renderChapters();
+      });
+      playlist.appendChild(btn);
+    });
+
+    // Theater (Left SVG Stage + Right Step Panel)
+    const theater = document.createElement('div');
+    theater.className = 'concept-theater';
+
+    const stageWrap = document.createElement('div');
+    stageWrap.className = 'concept-stage-wrap';
+
+    const buddyBadge = document.createElement('div');
+    buddyBadge.className = 'concept-buddy-badge';
+    buddyBadge.innerHTML = '<img src="assets/animations/walking-orange.svg" alt="Study Buddy">';
+
+    const svgHost = document.createElement('div');
+    svgHost.className = 'concept-svg-host';
+    window.ConceptAnimator?.render(concept.animId, state.activeStepIdx, svgHost);
+
+    const realLifeBox = document.createElement('div');
+    realLifeBox.className = 'tip-box';
+    realLifeBox.style.margin = '0';
+    realLifeBox.innerHTML = `<strong>Real-Life Idea:</strong> ${concept.realLife}`;
+
+    stageWrap.append(buddyBadge, svgHost, realLifeBox);
+
+    // Step Panel
+    const stepPanel = document.createElement('div');
+    stepPanel.className = 'concept-step-panel';
+
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'step-dots';
+    steps.forEach((_st, sIdx) => {
+      const dotBtn = document.createElement('button');
+      dotBtn.type = 'button';
+      dotBtn.className = `step-dot-btn ${sIdx === state.activeStepIdx ? 'active' : ''}`;
+      dotBtn.textContent = `Step ${sIdx + 1}`;
+      dotBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeStepIdx = sIdx;
+        renderChapters();
+      });
+      dotsWrap.appendChild(dotBtn);
+    });
+
+    const stepHeading = document.createElement('h4');
+    stepHeading.style.margin = '0';
+    stepHeading.style.fontSize = '1.22rem';
+    stepHeading.textContent = step.heading;
+
+    const stepText = document.createElement('p');
+    stepText.style.margin = '0';
+    stepText.style.fontSize = '0.98rem';
+    stepText.textContent = step.text;
+
+    const formulaPill = document.createElement('div');
+    formulaPill.className = 'step-formula-pill';
+    formulaPill.textContent = step.formula;
+
+    const controls = document.createElement('div');
+    controls.className = 'theater-controls';
+
+    const autoBtn = document.createElement('button');
+    autoBtn.type = 'button';
+    autoBtn.className = state.isAutoPlaying ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+    autoBtn.textContent = state.isAutoPlaying ? 'Stop Lesson' : 'Play Animated Lesson';
+    autoBtn.addEventListener('click', () => {
+      if (state.isAutoPlaying) {
+        stopAutoPlay();
+        renderChapters();
+      } else {
+        playLessonFromCurrentStep();
+      }
+    });
+
+    const listenStepBtn = document.createElement('button');
+    listenStepBtn.type = 'button';
+    listenStepBtn.className = 'btn btn-accent btn-sm';
+    listenStepBtn.textContent = 'Listen Step';
+    listenStepBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      renderChapters();
+      window.GanitVoice?.speak(step.voiceHi, step.voiceEn, { mood: 'Singing' });
+    });
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn btn-soft btn-sm';
+    prevBtn.textContent = '<- Prev Step';
+    prevBtn.disabled = state.activeStepIdx === 0;
+    prevBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      state.activeStepIdx = Math.max(0, state.activeStepIdx - 1);
+      renderChapters();
+    });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    if (state.activeStepIdx < steps.length - 1) {
+      nextBtn.className = 'btn btn-secondary btn-sm';
+      nextBtn.textContent = 'Next Step ->';
+      nextBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeStepIdx += 1;
+        renderChapters();
+      });
+    } else if (state.activeConceptIdx < concepts.length - 1) {
+      nextBtn.className = 'btn btn-secondary btn-sm';
+      nextBtn.textContent = 'Next Concept ->';
+      nextBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeConceptIdx += 1;
+        state.activeStepIdx = 0;
+        renderChapters();
+      });
+    } else {
+      nextBtn.className = 'btn btn-secondary btn-sm';
+      nextBtn.textContent = 'Take Chapter Quiz ->';
+      nextBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeStudioTab = 'quiz';
+        renderChapters();
+      });
+    }
+
+    controls.append(autoBtn, listenStepBtn, prevBtn, nextBtn);
+    stepPanel.append(dotsWrap, stepHeading, stepText, formulaPill, controls);
+
+    theater.append(stageWrap, stepPanel);
+    container.append(playlist, theater);
+  }
+
+  function renderStudioQuizTab(container, ch) {
+    const chKey = `ch_${ch.id}`;
+    if (!state.quizAnswers[chKey]) state.quizAnswers[chKey] = {};
+    const answeredMap = state.quizAnswers[chKey];
+
+    const list = document.createElement('div');
+    list.style.display = 'flex';
+    list.style.flexDirection = 'column';
+    list.style.gap = '14px';
+
+    ch.quiz.forEach((qObj, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+      const qHead = document.createElement('div');
+      qHead.style.fontWeight = '800';
+      qHead.style.marginBottom = '10px';
+      qHead.textContent = `Q${qIdx + 1}. ${qObj.q}`;
+      card.appendChild(qHead);
+
+      const optsRow = document.createElement('div');
+      optsRow.className = 'quiz-options';
+      const fb = document.createElement('div');
+      fb.style.marginTop = '8px';
+      fb.style.fontWeight = '700';
+
+      const prevPick = answeredMap[qIdx];
+      qObj.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'quiz-opt';
+        b.textContent = opt;
+        if (prevPick !== undefined) {
+          b.disabled = true;
+          if (opt === qObj.a) b.classList.add('is-correct');
+          else if (opt === prevPick) b.classList.add('is-wrong');
+        }
+        b.addEventListener('click', () => {
+          answeredMap[qIdx] = opt;
+          const allAnswered = ch.quiz.every((_, i) => answeredMap[i] !== undefined);
+          if (opt === qObj.a) {
+            window.GanitVoice?.speak(
+              `Shabash! Bilkul sahi! ${qObj.why}`,
+              `Great job! Correct! ${qObj.why}`,
+              { mood: 'Laughing' }
+            );
+          } else {
+            window.GanitVoice?.speak(
+              `Dhyaan se dekho! Sahi jawab ${qObj.a} hai. ${qObj.why}`,
+              `Look closely! The right answer is ${qObj.a}. ${qObj.why}`,
+              { mood: 'Hopeful' }
+            );
+          }
+          if (allAnswered && !state.completedChapters.includes(ch.id)) {
+            state.completedChapters.push(ch.id);
+            const score = ch.quiz.filter((qq, ii) => answeredMap[ii] === qq.a).length;
+            addStars(3, `Completed Chapter ${ch.id}: ${ch.title} (${score}/${ch.quiz.length} right)`);
+          } else {
+            renderChapters();
+          }
+        });
+        optsRow.appendChild(b);
+      });
+
+      if (prevPick !== undefined) {
+        if (prevPick === qObj.a) {
+          fb.textContent = `Shabash! ${qObj.why}`;
+          fb.style.color = '#15803D';
+        } else {
+          fb.textContent = `Answer: ${qObj.a} — ${qObj.why}`;
+          fb.style.color = '#B91C1C';
+        }
+      }
+
+      card.append(optsRow, fb);
+      list.appendChild(card);
+    });
+
+    container.appendChild(list);
+  }
+
+  function renderChapters() {
+    const overviewHead = document.getElementById('chapters-overview-header');
+    const grid = document.getElementById('chapters-cards-grid');
+    const detail = document.getElementById('chapter-detail-view');
+    if (!grid || !detail || !Array.isArray(window.CHAPTERS_DATA)) return;
+
+    if (!state.studioOpen) {
+      if (overviewHead) overviewHead.hidden = false;
+      grid.hidden = false;
+      detail.hidden = true;
+
+      const filtered = window.CHAPTERS_DATA.filter((ch) => {
+        if (state.chapterFilter === 'part1') return ch.part === 'Part I';
+        if (state.chapterFilter === 'part2') return ch.part === 'Part II';
+        return true;
+      });
+
+      grid.innerHTML = '';
+      filtered.forEach((ch) => {
+        const isDone = state.completedChapters.includes(ch.id);
+        const card = document.createElement('article');
+        card.className = `clay-card interactive chapter-card ${ch.color || 'tint-blue'}`;
+        card.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <span class="pill-tag">${ch.part} · Ch ${ch.id}</span>
+              ${isDone ? '<span class="pill-tag pill-green">Completed</span>' : `<span class="pill-tag pill-amber">${(ch.concepts || []).length} Animated Concepts</span>`}
+            </div>
+            <h3 style="margin:6px 0 4px;">${ch.title}</h3>
+            <p style="margin:0;font-size:0.9rem;color:var(--color-muted-fg);">${ch.tagline}</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;">Open Concept Studio -></button>
+        `;
+        card.addEventListener('click', () => openChapterStudio(ch.id));
+        grid.appendChild(card);
+      });
+      return;
+    }
+
+    // Dedicated Chapter Concept Studio
+    if (overviewHead) overviewHead.hidden = true;
+    grid.hidden = true;
+    detail.hidden = false;
+
+    const ch = window.CHAPTERS_DATA.find((c) => c.id === state.activeChapterId) || window.CHAPTERS_DATA[0];
+    detail.className = `clay-card ${ch.color || 'tint-blue'}`;
+    detail.innerHTML = '';
+
+    // Studio Top Bar
+    const topbar = document.createElement('div');
+    topbar.className = 'studio-topbar';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'btn btn-soft btn-sm';
+    backBtn.textContent = '<- Back to All 14 Chapters';
+    backBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      state.studioOpen = false;
+      renderChapters();
+    });
+
+    const rightBtns = document.createElement('div');
+    rightBtns.style.display = 'flex';
+    rightBtns.style.gap = '8px';
+    rightBtns.style.flexWrap = 'wrap';
+
+    const sumBtn = document.createElement('button');
+    sumBtn.type = 'button';
+    sumBtn.className = 'btn btn-accent btn-sm';
+    sumBtn.textContent = 'Listen Chapter Summary';
+    sumBtn.addEventListener('click', () => {
+      window.GanitVoice?.speak(ch.summaryHi, ch.summaryEn, { mood: 'Singing' });
+    });
+
+    const nextChBtn = document.createElement('button');
+    nextChBtn.type = 'button';
+    nextChBtn.className = 'btn btn-secondary btn-sm';
+    const nextId = ch.id < 14 ? ch.id + 1 : 1;
+    nextChBtn.textContent = ch.id < 14 ? `Next: Ch ${nextId} ->` : 'Back to Ch 1 ->';
+    nextChBtn.addEventListener('click', () => openChapterStudio(nextId));
+
+    rightBtns.append(sumBtn, nextChBtn);
+    topbar.append(backBtn, rightBtns);
+
+    // Chapter Header Info
+    const headBlock = document.createElement('div');
+    headBlock.style.marginBottom = '14px';
+    headBlock.innerHTML = `
+      <span class="pill-tag">${ch.part} · Chapter ${ch.id} Concept Studio</span>
+      <h2 style="margin:8px 0 4px;">${ch.title}</h2>
+      <p style="margin:0;color:var(--color-muted-fg);font-weight:700;">${ch.summaryEn}</p>
+    `;
+
+    // Studio Sub-Tabs
+    const tablist = document.createElement('div');
+    tablist.className = 'sub-tablist';
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', 'Chapter Study Modes');
+
+    const tabs = [
+      { id: 'concepts', label: `Animated Concepts (${(ch.concepts || []).length})` },
+      { id: 'playground', label: 'Interactive Playground' },
+      { id: 'formulas', label: 'Formulas & Examples' },
+      { id: 'quiz', label: 'Chapter Quiz' }
+    ];
+
+    tabs.forEach((t) => {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'sub-tab';
+      tb.setAttribute('role', 'tab');
+      tb.setAttribute('aria-selected', String(state.activeStudioTab === t.id));
+      tb.textContent = t.label;
+      tb.addEventListener('click', () => {
+        stopAutoPlay();
+        state.activeStudioTab = t.id;
+        renderChapters();
+      });
+      tablist.appendChild(tb);
+    });
+
+    const tabContent = document.createElement('div');
+    if (state.activeStudioTab === 'concepts') {
+      renderStudioConceptsTab(tabContent, ch);
+    } else if (state.activeStudioTab === 'playground') {
+      const vizHost = document.createElement('div');
+      vizHost.className = 'lab-stage';
+      vizHost.style.display = 'block';
+      tabContent.appendChild(vizHost);
+      window.ChapterVisuals?.render(ch.vizType, vizHost);
+    } else if (state.activeStudioTab === 'formulas') {
+      const fWrap = document.createElement('div');
+      fWrap.className = 'grid-2';
+      const fBox = document.createElement('div');
+      fBox.innerHTML = `<h3>Formula Sheet</h3>` + ch.formulas.map((f) => `<div class="formula-box">${f}</div>`).join('');
+      const eBox = document.createElement('div');
+      eBox.innerHTML = `<h3>Solved Textbook Examples</h3>` + ch.examples.map((ex) => `
+        <div class="example-box">
+          <strong>${ex.title}</strong>
+          <ol style="margin:6px 0 0;padding-left:20px;">${ex.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+        </div>
+      `).join('');
+      fWrap.append(fBox, eBox);
+      tabContent.appendChild(fWrap);
+    } else {
+      renderStudioQuizTab(tabContent, ch);
+    }
+
+    detail.append(topbar, headBlock, tablist, tabContent);
+  }
+
+  /* ========================================================================
+     NAVIGATION & GLOBAL CONTROLS
+     ======================================================================== */
   function initNavigation() {
-    document.querySelectorAll('[data-view]').forEach(el => {
+    document.querySelectorAll('[data-view]').forEach((el) => {
       el.addEventListener('click', () => {
-        const view = el.dataset.view;
-        switchView(view);
+        if (el.dataset.view === 'chapters' && el.classList.contains('nav-tab')) {
+          state.studioOpen = false;
+          renderChapters();
+        }
+        switchView(el.dataset.view);
       });
     });
 
-    document.querySelectorAll('[data-jump-ch]').forEach(el => {
+    document.querySelectorAll('[data-jump-ch]').forEach((el) => {
       el.addEventListener('click', () => {
-        state.activeChapterId = Number(el.dataset.jumpCh);
         switchView('chapters');
-        renderChapters();
+        openChapterStudio(Number(el.dataset.jumpCh));
       });
     });
 
     document.getElementById('science-soon-btn')?.addEventListener('click', () => {
       showToast('Science Part 1 & Part 2 PDFs detected! Tell me when you want the Science site!');
       window.GanitVoice?.speak(
-        'विज्ञान की दोनों किताबें तैयार हैं! जब आप कहेंगे, हम विज्ञान की वेबसाइट भी बना देंगे!',
-        'Both Class 10 Science textbooks are ready! Say the word and we will build the Science website too!'
+        'Vigyan yani Science ki dono kitabein ready hain! Jab aap kahenge, hum Science ki animated website bhi bana denge!',
+        'Both Class 10 Science textbooks are ready! Say the word and we will build the Science website too!',
+        { mood: 'Hopeful' }
       );
     });
 
-    document.querySelectorAll('[data-ch-filter]').forEach(btn => {
+    document.querySelectorAll('[data-ch-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.chapterFilter = btn.dataset.chFilter;
-        document.querySelectorAll('[data-ch-filter]').forEach(b => {
+        state.studioOpen = false;
+        document.querySelectorAll('[data-ch-filter]').forEach((b) => {
           b.className = b === btn ? 'btn btn-primary btn-sm' : 'btn btn-soft btn-sm';
         });
         renderChapters();
       });
     });
 
-    // Dialog close buttons & Buddy Showcase
     document.getElementById('celebration-close')?.addEventListener('click', () => {
       document.getElementById('celebration-dialog')?.close();
       window.GanitVoice?.setMood('Hopeful');
@@ -513,12 +760,12 @@
 
     document.getElementById('hero-speak-welcome')?.addEventListener('click', () => {
       window.GanitVoice?.speak(
-        'नमस्ते दोस्तों! गणित मित्र में आपका स्वागत है! यहाँ हम एनीमेशन, दो से बारह तक पहाड़े, गुणा-भाग लैब और कक्षा दसवीं के सभी चौदह अध्याय खेल-खेल में सीखेंगे!',
-        'Welcome to Ganit Mitra! Here we learn basic maths, tables 2 to 12, multiplication and division, and all 14 Class 10 chapters with fun animations!'
+        'Namaste dosto! Ganit Mitra mein aapka swagat hai! Yahan hum animations, 2 se 12 tables, guna-bhaag lab aur Class 10 ke saare 14 chapters step by step seekhenge!',
+        'Welcome to Ganit Mitra! Here we learn basic maths, tables 2 to 12, multiplication and division, and all 14 Class 10 chapters with step-by-step animations!',
+        { mood: 'Laughing' }
       );
     });
 
-    // Hash routing
     const initialHash = (window.location.hash || '').replace('#', '');
     if (initialHash) {
       switchView(initialHash, false);
@@ -541,8 +788,11 @@
 
   window.GanitApp = {
     addStars,
+    addStar,
     openCelebration,
-    switchView
+    celebrate,
+    switchView,
+    openChapterStudio
   };
 
   document.addEventListener('DOMContentLoaded', boot);

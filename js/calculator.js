@@ -1,59 +1,66 @@
-/* ==========================================================================
-   Smart Kid & Class 10 Calculator (Safe Math Parser + Hindi Voice Output)
-   ========================================================================== */
+/**
+ * Smart Kid & Class 10 Calculator
+ * Safe recursive-descent math parser (no raw eval / Function on arbitrary input).
+ * Supports +, -, *, /, ^, %, parentheses, sqrt(), sin/cos/tan in degrees, pi, e, and history.
+ */
 (function () {
-  const state = {
-    expr: '',
-    result: '0',
-    speakAuto: true,
-    history: []
-  };
+  const historyList = [];
+  let expr = '';
+  let lastResult = '0';
 
-  /* Safe tokenizer + recursive descent math evaluator (no raw eval!) */
-  function evaluateMath(rawExpr) {
-    const cleaned = String(rawExpr || '')
+  function tokenize(input) {
+    const cleaned = String(input)
       .replace(/×/g, '*')
       .replace(/÷/g, '/')
       .replace(/−/g, '-')
-      .replace(/π/g, `(${Math.PI})`)
+      .replace(/π/g, 'pi')
+      .replace(/√/g, 'sqrt')
       .replace(/\s+/g, '');
 
-    if (!cleaned) return 0;
-
-    // Tokenize numbers, identifiers, operators, parens
     const tokens = [];
     let i = 0;
     while (i < cleaned.length) {
       const ch = cleaned[i];
-      if (/[0-9.]/.test(ch)) {
+      if ((ch >= '0' && ch <= '9') || ch === '.') {
         let numStr = '';
-        while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
-          numStr += cleaned[i++];
+        let dotCount = 0;
+        while (i < cleaned.length && ((cleaned[i] >= '0' && cleaned[i] <= '9') || cleaned[i] === '.')) {
+          if (cleaned[i] === '.') dotCount += 1;
+          if (dotCount > 1) throw new Error('Invalid decimal number');
+          numStr += cleaned[i];
+          i += 1;
         }
-        if ((numStr.match(/\./g) || []).length > 1) throw new Error('Invalid number');
         tokens.push({ type: 'num', val: parseFloat(numStr) });
-      } else if (/[a-zA-Z]/.test(ch)) {
-        let fn = '';
-        while (i < cleaned.length && /[a-zA-Z]/.test(cleaned[i])) {
-          fn += cleaned[i++];
+      } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) {
+        let word = '';
+        while (i < cleaned.length && ((cleaned[i] >= 'a' && cleaned[i] <= 'z') || (cleaned[i] >= 'A' && cleaned[i] <= 'Z'))) {
+          word += cleaned[i].toLowerCase();
+          i += 1;
         }
-        tokens.push({ type: 'fn', val: fn.toLowerCase() });
-      } else if ('+-*/^()%'.includes(ch)) {
+        tokens.push({ type: 'id', val: word });
+      } else if ('+-*/^%()'.includes(ch)) {
         tokens.push({ type: 'op', val: ch });
-        i++;
-      } else if (ch === '√') {
-        tokens.push({ type: 'fn', val: 'sqrt' });
-        i++;
+        i += 1;
       } else {
-        throw new Error('Unknown symbol');
+        throw new Error(`Unsupported symbol: ${ch}`);
       }
     }
+    return tokens;
+  }
 
+  function evaluateMath(input) {
+    if (!input || !String(input).trim()) return 0;
+    const tokens = tokenize(input);
     let pos = 0;
-    function peek() { return tokens[pos]; }
-    function consume() { return tokens[pos++]; }
 
-    function parseExpr() {
+    function peek() {
+      return tokens[pos];
+    }
+    function consume() {
+      return tokens[pos++];
+    }
+
+    function parseExpression() {
       let left = parseTerm();
       while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
         const op = consume().val;
@@ -70,283 +77,282 @@
         const right = parsePower();
         if (op === '*') left *= right;
         else if (op === '/') {
-          if (right === 0) throw new Error('Cannot divide by 0');
+          if (right === 0) throw new Error('Cannot divide by zero');
           left /= right;
         } else {
-          left = left % right;
+          if (right === 0) throw new Error('Cannot mod by zero');
+          left %= right;
         }
       }
       return left;
     }
 
     function parsePower() {
-      let left = parseUnary();
+      let base = parseUnary();
       if (peek() && peek().type === 'op' && peek().val === '^') {
         consume();
-        const right = parsePower();
-        left = Math.pow(left, right);
+        const exp = parsePower();
+        base = Math.pow(base, exp);
       }
-      return left;
+      return base;
     }
 
     function parseUnary() {
-      if (peek() && peek().type === 'op' && peek().val === '-') {
-        consume();
-        return -parseUnary();
-      }
-      if (peek() && peek().type === 'op' && peek().val === '+') {
-        consume();
-        return parseUnary();
+      if (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const val = parseUnary();
+        return op === '-' ? -val : val;
       }
       return parsePrimary();
     }
 
     function parsePrimary() {
       const tok = peek();
-      if (!tok) throw new Error('Incomplete expression');
+      if (!tok) throw new Error('Incomplete math expression');
+
       if (tok.type === 'num') {
         consume();
         return tok.val;
       }
-      if (tok.type === 'fn') {
+
+      if (tok.type === 'id') {
         consume();
-        let arg;
-        if (peek() && peek().type === 'op' && peek().val === '(') {
-          consume();
-          arg = parseExpr();
-          if (!peek() || peek().val !== ')') throw new Error('Missing )');
-          consume();
-        } else {
-          arg = parseUnary();
+        if (tok.val === 'pi') return Math.PI;
+        if (tok.val === 'e') return Math.E;
+
+        if (!peek() || peek().type !== 'op' || peek().val !== '(') {
+          throw new Error(`Use parentheses after ${tok.val}()`);
         }
-        const rad = (arg * Math.PI) / 180;
+        consume();
+        const arg = parseExpression();
+        if (!peek() || peek().type !== 'op' || peek().val !== ')') {
+          throw new Error('Missing closing parenthesis )');
+        }
+        consume();
+
+        const degToRad = (d) => (d * Math.PI) / 180;
         switch (tok.val) {
           case 'sqrt':
-            if (arg < 0) throw new Error('Negative sqrt');
+            if (arg < 0) throw new Error('Cannot take real square root of negative number');
             return Math.sqrt(arg);
-          case 'sin': return Math.sin(rad);
-          case 'cos': return Math.cos(rad);
-          case 'tan':
-            if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error('Undefined (∞)');
-            return Math.tan(rad);
-          default:
-            throw new Error('Unknown function');
+          case 'abs': return Math.abs(arg);
+          case 'sin': return Math.sin(degToRad(arg));
+          case 'cos': return Math.cos(degToRad(arg));
+          case 'tan': return Math.tan(degToRad(arg));
+          case 'log': return Math.log10(arg);
+          default: throw new Error(`Unknown function: ${tok.val}`);
         }
       }
+
       if (tok.type === 'op' && tok.val === '(') {
         consume();
-        const val = parseExpr();
-        if (!peek() || peek().val !== ')') throw new Error('Missing )');
+        const val = parseExpression();
+        if (!peek() || peek().type !== 'op' || peek().val !== ')') {
+          throw new Error('Missing closing parenthesis )');
+        }
         consume();
         return val;
       }
+
       throw new Error('Syntax error');
     }
 
-    const val = parseExpr();
-    if (pos < tokens.length) throw new Error('Unexpected input');
-    return Math.round(val * 1e9) / 1e9;
+    const result = parseExpression();
+    if (pos < tokens.length) throw new Error('Unexpected trailing input');
+    if (!Number.isFinite(result)) throw new Error('Result out of range');
+    return Math.round(result * 1e10) / 1e10;
   }
 
-  function formatNumber(n) {
-    if (typeof n !== 'number' || !Number.isFinite(n)) return 'Error';
-    return String(n);
-  }
-
-  function updateDisplay() {
-    const exprEl = document.getElementById('calc-expr-text');
-    const resEl = document.getElementById('calc-res-text');
-    const histEl = document.getElementById('calc-history-list');
-
-    if (exprEl) exprEl.textContent = state.expr || '0';
-    if (resEl) resEl.textContent = state.result;
-    if (histEl) {
-      histEl.innerHTML = state.history.length
-        ? state.history.map(item => `
-            <li class="formula-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span>${item.expr} = <strong>${item.res}</strong></span>
-              <button type="button" class="btn btn-soft btn-sm" data-speak-hist="${item.expr} equals ${item.res}">Speak</button>
-            </li>
-          `).join('')
-        : '<li style="color:var(--color-muted-fg);font-weight:700;">No calculations yet! Try 12 × 8, √144, or sin(30).</li>';
-
-      histEl.querySelectorAll('[data-speak-hist]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const txt = btn.dataset.speakHist;
-          window.GanitVoice?.speak(txt.replace('equals', 'बराबर').replace(/×/g, 'गुणा').replace(/÷/g, 'भाग'), txt);
-        });
-      });
-    }
-  }
-
-  function handleKey(action) {
-    if (action === 'C') {
-      state.expr = '';
-      state.result = '0';
-    } else if (action === 'BACK') {
-      state.expr = state.expr.slice(0, -1);
-    } else if (action === '=') {
-      if (!state.expr) return;
-      try {
-        const val = evaluateMath(state.expr);
-        const formatted = formatNumber(val);
-        state.result = formatted;
-        state.history.unshift({ expr: state.expr, res: formatted });
-        if (state.history.length > 8) state.history.pop();
-        if (state.speakAuto) {
-          speakResult(state.expr, formatted);
-        }
-      } catch (err) {
-        state.result = err.message || 'Error';
-        window.GanitVoice?.setMood('Shocked');
-      }
-    } else if (action === 'sq') {
-      state.expr += '^2';
-    } else if (action === 'cube') {
-      state.expr += '^3';
-    } else if (action === 'neg') {
-      if (state.expr.startsWith('-')) state.expr = state.expr.slice(1);
-      else state.expr = '-' + state.expr;
-    } else {
-      state.expr += action;
-    }
-    updateDisplay();
-  }
-
-  function speakResult(expr, res) {
-    const hiExpr = expr
-      .replace(/×/g, ' गुणा ')
-      .replace(/÷/g, ' भाग ')
-      .replace(/\+/g, ' जमा ')
-      .replace(/−/g, ' घटा ')
-      .replace(/√/g, ' वर्गमूल ');
+  function speakResult(ex, res) {
+    const spokenExpr = ex
+      .replace(/\*/g, ' guna ')
+      .replace(/\//g, ' bhaag ')
+      .replace(/\+/g, ' jama ')
+      .replace(/-/g, ' ghata ')
+      .replace(/\^2/g, ' ka varg ')
+      .replace(/sqrt/g, ' vargmool ');
     window.GanitVoice?.speak(
-      `${hiExpr} का उत्तर है ${res}`,
-      `${expr} equals ${res}`,
+      `${spokenExpr} barabar ${res} hota hai!`,
+      `${ex} equals ${res}.`,
       { mood: 'Singing' }
     );
   }
 
-  function init() {
-    const host = document.getElementById('calculator-stage');
-    if (!host) return;
+  function render() {
+    const stage = document.getElementById('calculator-stage');
+    if (!stage) return;
 
-    host.innerHTML = `
+    const buttons = [
+      { label: 'C', act: 'clear', cls: 'op' },
+      { label: 'DEL', act: 'del', cls: 'op' },
+      { label: '(', val: '(', cls: 'op' },
+      { label: ')', val: ')', cls: 'op' },
+      { label: 'sqrt', val: 'sqrt(', cls: 'fn' },
+
+      { label: 'sin', val: 'sin(', cls: 'fn' },
+      { label: 'cos', val: 'cos(', cls: 'fn' },
+      { label: 'tan', val: 'tan(', cls: 'fn' },
+      { label: 'x^2', val: '^2', cls: 'fn' },
+      { label: '÷', val: '/', cls: 'op' },
+
+      { label: '7', val: '7' },
+      { label: '8', val: '8' },
+      { label: '9', val: '9' },
+      { label: '^', val: '^', cls: 'op' },
+      { label: '×', val: '*', cls: 'op' },
+
+      { label: '4', val: '4' },
+      { label: '5', val: '5' },
+      { label: '6', val: '6' },
+      { label: 'π', val: 'pi', cls: 'fn' },
+      { label: '-', val: '-', cls: 'op' },
+
+      { label: '1', val: '1' },
+      { label: '2', val: '2' },
+      { label: '3', val: '3' },
+      { label: '%', val: '%', cls: 'op' },
+      { label: '+', val: '+', cls: 'op' },
+
+      { label: '0', val: '0' },
+      { label: '.', val: '.' },
+      { label: '00', val: '00' },
+      { label: 'Speak Answer', act: 'speak', cls: 'fn' },
+      { label: '=', act: 'eq', cls: 'eq' }
+    ];
+
+    stage.innerHTML = `
       <div class="calc-layout">
-        <div class="calc-body">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <span class="pill-tag pill-blue">Degrees Mode (sin/cos/tan)</span>
-            <img src="assets/animations/loader-cat.svg" alt="Calculator buddy cat" style="width:46px;height:36px;object-fit:contain;">
+        <div class="calc-shell">
+          <div class="calc-screen">
+            <div class="calc-expr">${expr || 'Tap buttons or type (e.g. 25 * 4 or sin(30))'}</div>
+            <div class="calc-res">${lastResult}</div>
           </div>
-
-          <div class="calc-display" aria-live="polite">
-            <div id="calc-expr-text" class="calc-expr">0</div>
-            <div id="calc-res-text" class="calc-res">0</div>
-          </div>
-
-          <div class="calc-keys-sci">
-            <button type="button" class="calc-key sci" data-k="√(">√</button>
-            <button type="button" class="calc-key sci" data-k="sq">x²</button>
-            <button type="button" class="calc-key sci" data-k="cube">x³</button>
-            <button type="button" class="calc-key sci" data-k="π">π</button>
-            <button type="button" class="calc-key sci" data-k="(">(</button>
-            <button type="button" class="calc-key sci" data-k="sin(">sin</button>
-            <button type="button" class="calc-key sci" data-k="cos(">cos</button>
-            <button type="button" class="calc-key sci" data-k="tan(">tan</button>
-            <button type="button" class="calc-key sci" data-k="^">xʸ</button>
-            <button type="button" class="calc-key sci" data-k=")">)</button>
-          </div>
-
-          <div class="calc-keys-main">
-            <button type="button" class="calc-key clear" data-k="C">C</button>
-            <button type="button" class="calc-key op" data-k="BACK">⌫</button>
-            <button type="button" class="calc-key op" data-k="neg">±</button>
-            <button type="button" class="calc-key op" data-k="÷">÷</button>
-
-            <button type="button" class="calc-key" data-k="7">7</button>
-            <button type="button" class="calc-key" data-k="8">8</button>
-            <button type="button" class="calc-key" data-k="9">9</button>
-            <button type="button" class="calc-key op" data-k="×">×</button>
-
-            <button type="button" class="calc-key" data-k="4">4</button>
-            <button type="button" class="calc-key" data-k="5">5</button>
-            <button type="button" class="calc-key" data-k="6">6</button>
-            <button type="button" class="calc-key op" data-k="−">−</button>
-
-            <button type="button" class="calc-key" data-k="1">1</button>
-            <button type="button" class="calc-key" data-k="2">2</button>
-            <button type="button" class="calc-key" data-k="3">3</button>
-            <button type="button" class="calc-key op" data-k="+">+</button>
-
-            <button type="button" class="calc-key" data-k="0">0</button>
-            <button type="button" class="calc-key" data-k=".">.</button>
-            <button type="button" class="calc-key op" data-k="%">%</button>
-            <button type="button" class="calc-key eq" data-k="=">=</button>
+          <div class="calc-keys">
+            ${buttons.map((b) => `
+              <button type="button" class="calc-key ${b.cls || ''}" data-val="${b.val || ''}" data-act="${b.act || ''}">
+                ${b.label}
+              </button>
+            `).join('')}
           </div>
         </div>
 
-        <div style="display:grid;gap:16px;">
-          <div class="clay-card tint-amber">
-            <h3 style="margin-bottom:8px;">बोलने वाला कैलकुलेटर (Voice Calculator)</h3>
-            <p style="font-size:0.95rem;color:var(--color-muted-fg);">
-              Supports standard arithmetic AND Class 10 functions like <code>√(144)</code>, <code>sin(30)</code>, <code>π × 7^2</code>!
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-              <button type="button" id="calc-speak-now" class="btn btn-secondary btn-sm">बोलकर बताओ (Speak Answer)</button>
-              <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
-                <input type="checkbox" id="calc-auto-speak" checked>
-                Auto-speak on "="
-              </label>
+        <div class="clay-card tint-mint">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="assets/animations/loader-cat.svg" alt="Helper cat beside calculator" style="width:64px;height:64px;flex-shrink:0;">
+            <div>
+              <h3 style="margin:0;">Talking Calculator (Hindi Voice)</h3>
+              <p style="margin:4px 0 0;font-size:0.9rem;color:#475569;">Supports Class 10 formulas like <code>sin(30)</code>, <code>sqrt(144)</code>, and <code>pi * 7^2</code>!</p>
             </div>
           </div>
 
-          <div class="clay-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <h3 style="margin:0;">Calculation History</h3>
-              <button type="button" id="calc-clear-hist" class="btn btn-soft btn-sm">Clear History</button>
+          <div style="margin-top:14px;">
+            <strong style="font-size:0.86rem;color:var(--color-primary);">Try Quick Examples:</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <button type="button" class="chip-btn" data-preset="12*8">12 × 8</button>
+              <button type="button" class="chip-btn" data-preset="144/12">144 ÷ 12</button>
+              <button type="button" class="chip-btn" data-preset="sqrt(625)">sqrt(625)</button>
+              <button type="button" class="chip-btn" data-preset="sin(30)+cos(60)">sin(30)+cos(60)</button>
+              <button type="button" class="chip-btn" data-preset="pi*7^2">Area pi×7^2</button>
             </div>
-            <ul id="calc-history-list" class="formula-list"></ul>
+          </div>
+
+          <h4 style="margin:16px 0 8px;">Calculation History (Click to Reuse)</h4>
+          <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;">
+            ${historyList.length === 0
+              ? '<div style="color:var(--color-muted-fg);font-size:0.88rem;">No calculations yet. Solve something!</div>'
+              : historyList.map((h) => `
+                  <button type="button" class="table-row-btn" data-reuse="${h.ex}">
+                    <span>${h.ex}</span>
+                    <strong style="color:var(--color-primary);">= ${h.res}</strong>
+                  </button>
+                `).join('')}
           </div>
         </div>
       </div>
     `;
 
-    host.querySelectorAll('[data-k]').forEach(btn => {
-      btn.addEventListener('click', () => handleKey(btn.dataset.k));
+    function computeNow(shouldSpeak) {
+      try {
+        const res = evaluateMath(expr);
+        lastResult = String(res);
+        if (expr.trim()) {
+          historyList.unshift({ ex: expr, res: lastResult });
+          if (historyList.length > 10) historyList.pop();
+        }
+        if (shouldSpeak) speakResult(expr || '0', lastResult);
+      } catch (err) {
+        lastResult = err.message || 'Error';
+      }
+      render();
+    }
+
+    stage.querySelectorAll('.calc-key').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.act;
+        const val = btn.dataset.val;
+        if (act === 'clear') {
+          expr = '';
+          lastResult = '0';
+          render();
+        } else if (act === 'del') {
+          expr = expr.slice(0, -1);
+          render();
+        } else if (act === 'eq') {
+          computeNow(false);
+        } else if (act === 'speak') {
+          computeNow(true);
+        } else if (val) {
+          expr += val;
+          render();
+        }
+      });
     });
 
-    host.querySelector('#calc-auto-speak')?.addEventListener('change', (e) => {
-      state.speakAuto = e.target.checked;
+    stage.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expr = btn.dataset.preset;
+        computeNow(true);
+      });
     });
 
-    host.querySelector('#calc-speak-now')?.addEventListener('click', () => {
-      speakResult(state.expr || state.result, state.result);
+    stage.querySelectorAll('[data-reuse]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expr = btn.dataset.reuse;
+        render();
+      });
     });
+  }
 
-    host.querySelector('#calc-clear-hist')?.addEventListener('click', () => {
-      state.history = [];
-      updateDisplay();
-    });
-
+  function init() {
+    render();
     document.addEventListener('keydown', (e) => {
       const calcPanel = document.getElementById('panel-calculator');
       if (!calcPanel || calcPanel.hidden) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
-      if (/^[0-9.()+\-*/^%]$/.test(e.key)) {
-        const mapped = e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key === '-' ? '−' : e.key;
-        handleKey(mapped);
+      if ((e.key >= '0' && e.key <= '9') || '+-*/().%^'.includes(e.key)) {
+        expr += e.key;
+        render();
+      } else if (e.key === 'Backspace') {
+        expr = expr.slice(0, -1);
+        render();
       } else if (e.key === 'Enter' || e.key === '=') {
         e.preventDefault();
-        handleKey('=');
-      } else if (e.key === 'Backspace') {
-        handleKey('BACK');
+        try {
+          const res = evaluateMath(expr);
+          lastResult = String(res);
+          historyList.unshift({ ex: expr, res: lastResult });
+          if (historyList.length > 10) historyList.pop();
+        } catch (err) {
+          lastResult = err.message || 'Error';
+        }
+        render();
       } else if (e.key === 'Escape') {
-        handleKey('C');
+        expr = '';
+        lastResult = '0';
+        render();
       }
     });
-
-    updateDisplay();
   }
 
   window.SmartCalculator = { init, evaluateMath };

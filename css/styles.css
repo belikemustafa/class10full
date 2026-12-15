@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Ganit Mitra (गणित मित्र) — Class 10 Maths Fun
-   Playful Claymorphism Design System + Accessible Responsive Styles
+   Ganit Mitra — Class 10 Maths Fun
+   Playful Claymorphism Design System + Chapter Concept Studio Animations
    ========================================================================== */
 
 :root {
@@ -32,8 +32,8 @@
   --color-border: #CBD5E1;
   --color-border-strong: #93C5FD;
 
-  --font-heading: 'Baloo 2', 'Noto Sans Devanagari', system-ui, sans-serif;
-  --font-body: 'Nunito', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-heading: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
 
   --radius-sm: 14px;
   --radius-md: 20px;
@@ -377,6 +377,12 @@ p {
   transform: translateY(2px);
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .btn-primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -460,12 +466,6 @@ p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-}
-
-.grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
 }
 
 /* Hero Section */
@@ -573,10 +573,11 @@ p {
   margin: 0;
 }
 
-/* Sub-tabs inside tools */
+/* Sub-tabs inside tools & chapters */
 .sub-tablist {
   display: inline-flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   background: var(--color-surface);
   border: 3px solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -588,14 +589,14 @@ p {
 .sub-tab {
   position: relative;
   min-block-size: 44px;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
   border: 2px solid transparent;
   background: transparent;
   color: var(--color-fg);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.96rem;
   cursor: pointer;
 }
 
@@ -862,7 +863,9 @@ p {
   background: var(--color-surface);
 }
 
-/* Class 10 Chapters */
+/* ==========================================================================
+   Class 10 Chapters & Dedicated Concept Studio
+   ========================================================================== */
 .chapter-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -875,13 +878,219 @@ p {
   justify-content: space-between;
   gap: 10px;
   text-align: left;
+  cursor: pointer;
 }
 
-.chapter-detail-layout {
+.studio-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.concept-playlist {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.concept-pill-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 3px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(148, 163, 184, 0.35);
+  transition: transform 160ms ease-out, border-color 160ms ease-out;
+}
+
+.concept-pill-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.concept-pill-btn.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--clay-btn-shadow);
+}
+
+.concept-pill-sec {
+  font-size: 0.76rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.concept-pill-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.concept-theater {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.concept-stage-wrap {
+  position: relative;
+  background: #FFFFFF;
+  border: 3px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: inset 0 -4px 0 rgba(191, 219, 254, 0.5);
+}
+
+.concept-svg-host {
+  width: 100%;
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #F8FAFC 0%, #EFF6FF 100%);
+  border-radius: var(--radius-md);
+  border: 2px solid #DBEAFE;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.concept-svg-host svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+}
+
+.concept-buddy-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #FEF3C7;
+  border: 2px solid #F59E0B;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  pointer-events: none;
+}
+
+.concept-buddy-badge img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.concept-step-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-surface);
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.step-dot-btn {
+  min-block-size: 38px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border);
+  background: var(--color-muted);
+  color: var(--color-fg);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.step-dot-btn.active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: #BE185D;
+}
+
+.step-formula-pill {
+  background: #DBEAFE;
+  border: 2px solid #93C5FD;
+  color: #1E3A8A;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.theater-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* SVG Step Animation Keyframes */
+@keyframes animPop {
+  0% { opacity: 0; transform: scale(0.75); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes animSlideUp {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes animPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.04); opacity: 0.88; }
+}
+
+@keyframes animDraw {
+  0% { stroke-dashoffset: 600; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.svg-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: animPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.svg-slide {
+  animation: animSlideUp 420ms ease-out both;
+}
+
+.svg-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: animPulse 1.6s ease-in-out infinite;
+}
+
+.svg-draw {
+  stroke-dasharray: 600;
+  animation: animDraw 850ms ease-out both;
 }
 
 .visualizer-box {
@@ -1190,7 +1399,7 @@ dialog.clay-dialog::backdrop {
   .chapter-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .chapter-detail-layout,
+  .concept-theater,
   .calc-layout,
   .hero-card {
     grid-template-columns: 1fr;
@@ -1198,7 +1407,7 @@ dialog.clay-dialog::backdrop {
 }
 
 @media (max-width: 768px) {
-  .grid-2, .grid-3, .grid-4, .basics-grid, .table-rows-list, .chapter-cards-grid {
+  .grid-2, .grid-3, .basics-grid, .table-rows-list, .chapter-cards-grid {
     grid-template-columns: 1fr;
   }
   body {

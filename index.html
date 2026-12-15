@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Ganit Mitra Class 10 Maths Fun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" data-view="home" aria-label="Ganit Mitra Home">
+        <span class="brand-avatar">
+          <img src="assets/animations/walking-orange.svg" alt="">
+        </span>
+        <span>
+          <span class="brand-title">Ganit Mitra <span lang="hi">गणित मित्र</span></span>
+          <span class="brand-sub">Class 10 Maths &amp; Basics</span>
+        </span>
+      </button>
+
+      <nav aria-label="Primary sections">
+        <div class="nav-tablist" focusgroup="tablist nomemory" aria-label="Learning sections">
+          <button type="button" class="nav-tab" data-view="home" aria-selected="true" focusgroupstart>Home</button>
+          <button type="button" class="nav-tab" data-view="basics">Basics</button>
+          <button type="button" class="nav-tab" data-view="multdiv">Multiply &amp; Divide</button>
+          <button type="button" class="nav-tab" data-view="tables">Tables 2–12</button>
+          <button type="button" class="nav-tab" data-view="chapters">Class 10 Chapters</button>
+          <button type="button" class="nav-tab" data-view="calculator">Calculator</button>
+          <button type="button" id="science-soon-btn" class="nav-soon-pill" title="Class 10 Science textbooks detected!">
+            Science (Next!)
+          </button>
+        </div>
+      </nav>
+
+      <div class="header-stats">
+        <div class="star-badge" aria-label="Star points earned">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+          <span id="star-count">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="panel-home" class="view-panel">
+      <div class="hero-card">
+        <div>
+          <span class="pill-tag pill-amber" style="margin-bottom:10px;">NCERT / KTBS Class 10 Maths (2026–27) + Basics</span>
+          <h1 class="hero-title">Learn Maths the <span class="highlight">Fun &amp; Animated</span> Way!</h1>
+          <p class="hero-subtitle">
+            Built directly from your uploaded <strong>Class 10 Maths Part I &amp; Part II</strong> textbooks—plus basic maths,
+            animated <strong>Multiply &amp; Divide</strong> labs, <strong>Tables 2 to 12</strong>, a <strong>Smart Calculator</strong>,
+            and a friendly <strong>Hindi Voice Teacher</strong>!
+          </p>
+          <div class="hero-hindi-banner">
+            <span lang="hi"><strong>गणित मित्र:</strong> किसी भी विषय पर क्लिक करें और हिंदी आवाज़ में आसानी से समझें!</span>
+            <button type="button" id="hero-speak-welcome" class="btn btn-secondary btn-sm">
+              हिंदी में स्वागत सुनें
+            </button>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-view="chapters">Explore 14 Class 10 Chapters</button>
+            <button type="button" class="btn btn-accent" data-view="multdiv">How Multiply &amp; Divide Work</button>
+            <button type="button" class="btn btn-soft" id="open-buddies-btn">Meet All 5 Animation Buddies</button>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-mascot-row">
+            <div class="anim-bubble">
+              <img src="assets/animations/walking-orange.svg" alt="Animated Walking Orange buddy">
+            </div>
+            <div class="anim-bubble">
+              <img src="assets/animations/loader-cat.svg" alt="Animated Loader Cat buddy">
+            </div>
+            <div class="anim-bubble">
+              <img src="assets/animations/run-cycle.svg" alt="Animated Running Kid buddy">
+            </div>
+          </div>
+          <p style="margin:0;font-weight:800;font-size:0.95rem;color:var(--color-muted-fg);">
+            All 5 of your custom animations power this app—including our expressive Hindi tutor avatar below and the Laughing Cat celebration!
+          </p>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Choose Your Learning Playground</h2>
+        <span class="pill-tag pill-blue">5 Interactive Zones</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="clay-card interactive tint-blue">
+          <span class="pill-tag pill-blue">Step 1</span>
+          <h3 style="margin-top:8px;">All Basic Maths Concepts</h3>
+          <p>Number families, BODMAS, fractions, percentages, squares &amp; roots, algebra balance scale, geometry &amp; number line.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-view="basics">Open Basics</button>
+        </article>
+
+        <article class="clay-card interactive tint-pink">
+          <span class="pill-tag pill-pink">Step 2</span>
+          <h3 style="margin-top:8px;">Multiply &amp; Divide Lab</h3>
+          <p>See baskets, number-line runner jumps, array grids, fair-sharing bowls &amp; remainders explained in Hindi!</p>
+          <button type="button" class="btn btn-accent btn-sm" data-view="multdiv">Open Visual Lab</button>
+        </article>
+
+        <article class="clay-card interactive tint-amber">
+          <span class="pill-tag pill-amber">Step 3</span>
+          <h3 style="margin-top:8px;">Tables 2 to 12 &amp; Quiz</h3>
+          <p>Click any row or chant the entire Hindi Pahada aloud! Practice with a 10-question quiz &amp; earn stars.</p>
+          <button type="button" class="btn btn-secondary btn-sm" data-view="tables">Open Tables 2–12</button>
+        </article>
+
+        <article class="clay-card interactive tint-green">
+          <span class="pill-tag pill-green">Part I &amp; II</span>
+          <h3 style="margin-top:8px;">Class 10 All 14 Chapters</h3>
+          <p>From Real Numbers &amp; Polynomials to Trigonometry, Circles, Surface Areas, Statistics &amp; Probability.</p>
+          <button type="button" class="btn btn-success btn-sm" data-view="chapters">Open Chapters</button>
+        </article>
+
+        <article class="clay-card interactive tint-blue">
+          <span class="pill-tag pill-blue">Tool</span>
+          <h3 style="margin-top:8px;">Voice Smart Calculator</h3>
+          <p>Calculate +, −, ×, ÷, √, x², x³, π, sin, cos, tan in degrees—and hear the answer spoken aloud in Hindi!</p>
+          <button type="button" class="btn btn-primary btn-sm" data-view="calculator">Open Calculator</button>
+        </article>
+
+        <article class="clay-card interactive tint-amber">
+          <span class="pill-tag pill-amber">Quick Jump</span>
+          <h3 style="margin-top:8px;">Popular Textbook Chapters</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+            <button type="button" class="chip-btn" data-jump-ch="1">Ch 1: Real Numbers</button>
+            <button type="button" class="chip-btn" data-jump-ch="4">Ch 4: Quadratics</button>
+            <button type="button" class="chip-btn" data-jump-ch="8">Ch 8: Trigonometry</button>
+            <button type="button" class="chip-btn" data-jump-ch="14">Ch 14: Probability</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== BASICS VIEW ==================== -->
+    <section id="panel-basics" class="view-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>All Basic Maths Concepts (बुनियादी गणित)</h2>
+          <p style="margin:0;color:var(--color-muted-fg);">Master the building blocks before tackling Class 10! Click "हिंदी में सुनो" on any card.</p>
+        </div>
+      </div>
+      <div id="basics-grid" class="basics-grid"></div>
+    </section>
+
+    <!-- ==================== MULTIPLY & DIVIDE VIEW ==================== -->
+    <section id="panel-multdiv" class="view-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>How Multiplication &amp; Division Work (गुणा और भाग कैसे काम करते हैं?)</h2>
+          <p style="margin:0;color:var(--color-muted-fg);">Move the sliders, switch visual modes, and watch our animations show the real meaning behind × and ÷.</p>
+        </div>
+      </div>
+
+      <div class="sub-tablist" role="tablist" aria-label="Multiplication or Division mode">
+        <button type="button" id="tab-multiply" class="sub-tab" role="tab" aria-selected="true">Multiplication (गुणा)</button>
+        <button type="button" id="tab-divide" class="sub-tab" role="tab" aria-selected="false">Division (भाग)</button>
+      </div>
+
+      <div id="mult-div-stage" class="clay-card tint-blue"></div>
+    </section>
+
+    <!-- ==================== TABLES 2-12 VIEW ==================== -->
+    <section id="panel-tables" class="view-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Multiplication Tables 2 to 12 (2 से 12 तक पहाड़े)</h2>
+          <p style="margin:0;color:var(--color-muted-fg);">Tap any row to hear it, chant the whole table in Hindi, or take a speed quiz!</p>
+        </div>
+      </div>
+      <div id="tables-stage" class="clay-card tint-blue"></div>
+    </section>
+
+    <!-- ==================== CLASS 10 CHAPTERS VIEW ==================== -->
+    <section id="panel-chapters" class="view-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Class 10 Maths Textbooks — All 14 Chapters</h2>
+          <p style="margin:0;color:var(--color-muted-fg);">Part I (Chapters 1–7) &amp; Part II (Chapters 8–14) with visual labs, formulas, examples &amp; quizzes.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" data-ch-filter="all">All 14</button>
+          <button type="button" class="btn btn-soft btn-sm" data-ch-filter="part1">Part I (Ch 1–7)</button>
+          <button type="button" class="btn btn-soft btn-sm" data-ch-filter="part2">Part II (Ch 8–14)</button>
+        </div>
+      </div>
+
+      <div id="chapters-cards-grid" class="chapter-cards-grid"></div>
+      <div id="chapter-detail-view"></div>
+    </section>
+
+    <!-- ==================== CALCULATOR VIEW ==================== -->
+    <section id="panel-calculator" class="view-panel" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Smart Kid &amp; Class 10 Calculator</h2>
+          <p style="margin:0;color:var(--color-muted-fg);">Use mouse, touch, or your keyboard! Supports roots, powers, π, and degree trigonometry.</p>
+        </div>
+      </div>
+      <div id="calculator-stage"></div>
+    </section>
+  </main>
+
+  <!-- ==================== HINDI VOICE TUTOR BAR ==================== -->
+  <aside class="voice-dock" aria-label="Hindi Voice Tutor Ganit Mitra">
+    <div class="voice-dock-top">
+      <div class="voice-avatar-wrap">
+        <div id="voice-lottie-box" class="lottie-avatar" aria-hidden="true"></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-family:var(--font-heading);font-size:1rem;">गणित मित्र (Voice Tutor)</strong>
+            <span id="voice-status-badge" class="pill-tag pill-green" style="font-size:0.72rem;padding:2px 8px;">Ready</span>
+          </div>
+          <div id="voice-caption" class="voice-caption" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="voice-controls">
+        <button type="button" id="voice-play-pause" class="btn btn-primary btn-sm">Play</button>
+        <button type="button" id="voice-replay" class="btn btn-soft btn-sm">Replay</button>
+        <button type="button" id="voice-stop" class="btn btn-soft btn-sm">Stop</button>
+        <label for="voice-rate" class="visually-hidden">Speech speed</label>
+        <select id="voice-rate" class="clay-select" style="min-block-size:40px;padding:4px 8px;font-size:0.86rem;">
+          <option value="0.75">0.75x Slow</option>
+          <option value="0.95" selected>0.95x Normal</option>
+          <option value="1.15">1.15x Fast</option>
+        </select>
+        <button type="button" id="voice-lang-toggle" class="btn btn-secondary btn-sm">Mode: हिन्दी (Hindi)</button>
+        <button type="button" id="voice-drawer-toggle" class="btn btn-accent btn-sm" aria-expanded="false" aria-controls="voice-drawer">Ask Tutor</button>
+      </div>
+    </div>
+
+    <div id="voice-drawer" class="voice-drawer" hidden>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="voice-select" style="font-weight:800;font-size:0.86rem;">Voice:</label>
+          <select id="voice-select" class="clay-select" style="min-block-size:38px;padding:4px 8px;font-size:0.84rem;max-width:260px;"></select>
+        </div>
+        <span id="voice-availability-note" style="font-size:0.82rem;font-weight:700;color:var(--color-muted-fg);"></span>
+      </div>
+
+      <div>
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;">Tap a quick question to hear it explained in Hindi:</div>
+        <div id="voice-doubt-chips" class="doubt-chips"></div>
+      </div>
+
+      <form id="voice-custom-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label for="voice-custom-input" class="visually-hidden">Type text to read aloud</label>
+        <input id="voice-custom-input" class="clay-input" type="text" placeholder="Type any Hindi or English text to hear it read aloud..." style="flex:1;min-width:200px;">
+        <button type="submit" class="btn btn-primary btn-sm">Read Aloud</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ==================== CELEBRATION DIALOG (LAZY-LOADS CAT-LAUGHING.SVG) ==================== -->
+  <dialog id="celebration-dialog" class="clay-dialog" aria-labelledby="celebration-title">
+    <div class="dialog-head">
+      <h2 id="celebration-title" style="margin:0;color:var(--color-primary);">Shabash! Great Job!</h2>
+      <button type="button" id="celebration-close" class="btn btn-soft btn-sm" aria-label="Close celebration">Close</button>
+    </div>
+    <img id="celebration-cat-img" class="celebration-img" data-src="assets/animations/cat-laughing.svg" alt="Laughing cat celebrating your score">
+    <p id="celebration-msg" style="text-align:center;font-weight:800;font-size:1.08rem;"></p>
+  </dialog>
+
+  <!-- ==================== ALL 5 ANIMATION BUDDIES SHOWCASE DIALOG ==================== -->
+  <dialog id="buddies-dialog" class="clay-dialog" aria-labelledby="buddies-title" style="max-width:680px;">
+    <div class="dialog-head">
+      <h2 id="buddies-title" style="margin:0;">Meet All 5 Animation Buddies!</h2>
+      <button type="button" id="buddies-close" class="btn btn-soft btn-sm">Close</button>
+    </div>
+    <div class="grid-2" style="gap:12px;">
+      <div class="clay-card" style="padding:12px;text-align:center;">
+        <img src="assets/animations/walking-orange.svg" alt="Walking Orange" style="width:90px;height:90px;margin:0 auto;">
+        <strong>Walking Orange</strong>
+        <div style="font-size:0.82rem;color:var(--color-muted-fg);">Header &amp; Home Guide</div>
+      </div>
+      <div class="clay-card" style="padding:12px;text-align:center;">
+        <img src="assets/animations/loader-cat.svg" alt="Loader Cat" style="width:90px;height:90px;margin:0 auto;">
+        <strong>Loader Cat</strong>
+        <div style="font-size:0.82rem;color:var(--color-muted-fg);">Calculator &amp; Study Buddy</div>
+      </div>
+      <div class="clay-card" style="padding:12px;text-align:center;">
+        <img src="assets/animations/run-cycle.svg" alt="Run Cycle" style="width:90px;height:90px;margin:0 auto;">
+        <strong>Number-Line Runner</strong>
+        <div style="font-size:0.82rem;color:var(--color-muted-fg);">Hops across Multiply &amp; Divide Lab</div>
+      </div>
+      <div class="clay-card" style="padding:12px;text-align:center;">
+        <img id="showcase-laugh-cat" data-src="assets/animations/cat-laughing.svg" alt="Cat Laughing Loudly" style="width:90px;height:90px;margin:0 auto;">
+        <strong>Laughing Celebration Cat</strong>
+        <div style="font-size:0.82rem;color:var(--color-muted-fg);">Cheers when you finish quizzes!</div>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-weight:700;text-align:center;color:var(--color-muted-fg);">
+      Plus <strong>Moods.json</strong> powers our live Hindi Voice Tutor avatar at the bottom of the screen!
+    </p>
+  </dialog>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="js/voice-agent.js"></script>
+  <script src="js/data/basics-data.js"></script>
+  <script src="js/data/chapters-data.js"></script>
+  <script src="js/mult-div-lab.js"></script>
+  <script src="js/tables-trainer.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/chapter-visuals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
